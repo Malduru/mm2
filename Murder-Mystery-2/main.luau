@@ -1147,6 +1147,8 @@ do
 		budgetYield()
 		local settingsTab = Window:Tab({ Title = "Settings", Icon = "settings" })
 		budgetYield()
+		local statsTab = Window:Tab({ Title = "Statistics", Icon = "chart-no-axes-combined" })
+		budgetYield()
 
 		local tbl3 = {
 			Messages = v11,
@@ -1163,6 +1165,7 @@ do
 			Radio = radioTab,
 			Teleports = teleportsTab,
 			Settings = settingsTab,
+			Statistics = statsTab,
 			Krom = kromTab,
 		}
 
@@ -1176,6 +1179,120 @@ do
 
 	Tabs = fn20()
 	game:GetService("RunService").Heartbeat:Wait()
+
+	-- Passive session coin statistics (read-only; does not collect or move coins).
+	local coinStats = {
+		startedAt = os.clock(),
+		lastValue = nil,
+		earned = 0,
+		peak = 0,
+		control = nil,
+	}
+	local function readPlayerCoinValue()
+		local leaderstats = localPlayer:FindFirstChild("leaderstats")
+		if not leaderstats then
+			return nil
+		end
+		for _, child in ipairs(leaderstats:GetChildren()) do
+			if child:IsA("IntValue") or child:IsA("NumberValue") then
+				local name = string.lower(child.Name)
+				if name == "coin" or name == "coins" or name == "cash" then
+					return math.max(0, tonumber(child.Value) or 0)
+				end
+			end
+		end
+		return nil
+	end
+	local function refreshCoinStats()
+		local current = readPlayerCoinValue()
+		if current ~= nil then
+			if coinStats.lastValue ~= nil then
+				local delta = current - coinStats.lastValue
+				if delta > 0 then
+					coinStats.earned += delta
+					coinStats.peak = math.max(coinStats.peak, coinStats.earned)
+				end
+			end
+			coinStats.lastValue = current
+		end
+		local elapsed = math.max(1, os.clock() - coinStats.startedAt)
+		local rate = coinStats.earned / (elapsed / 60)
+		local currentText = current == nil and "Not found (leaderstats)" or tostring(math.floor(current))
+		local desc = "Current balance: " .. currentText
+			.. "\nEarned this session: " .. tostring(math.floor(coinStats.earned))
+			.. "\nBest session gain: " .. tostring(math.floor(coinStats.peak))
+			.. "\nAverage gain: " .. string.format("%.1f", rate) .. " coins/min"
+			.. "\nTracking time: " .. string.format("%02d:%02d", math.floor(elapsed / 60), math.floor(elapsed % 60))
+		if coinStats.control and type(coinStats.control.SetDesc) == "function" then
+			pcall(function() coinStats.control:SetDesc(desc) end)
+		end
+	end
+	coinStats.control = Tabs.Statistics:Paragraph({
+		Title = "Coin Statistics",
+		Desc = "Reading your in-game coin balance...",
+		Image = "coins",
+		ImageSize = 36,
+	})
+	Tabs.Statistics:Button({
+		Title = "Reset Session Statistics",
+		Icon = "rotate-ccw",
+		Callback = function()
+			coinStats.startedAt = os.clock()
+			coinStats.earned = 0
+			coinStats.peak = 0
+			coinStats.lastValue = readPlayerCoinValue()
+			refreshCoinStats()
+			WindUI:Notify({ Title = "Statistics", Content = "Session statistics reset.", Icon = "check", Duration = 2 })
+		end,
+	})
+	task.spawn(function()
+		while foxnameMM2Runtime.alive and not isTerminated do
+			refreshCoinStats()
+			task.wait(2)
+		end
+	end)
+
+	-- Manual update comparison only: checks the latest GitHub commit; never downloads or executes code.
+	local LOCAL_SCRIPT_COMMIT = "fffaf2532df355002de3b1fe60ecc421fce2134d"
+	local updateInfo = Tabs.Statistics:Paragraph({
+		Title = "Update Comparator",
+		Desc = "Current version: " .. LOCAL_SCRIPT_COMMIT:sub(1, 7) .. "\nPress the button to check GitHub.",
+		Image = "git-compare",
+		ImageSize = 36,
+	})
+	Tabs.Statistics:Button({
+		Title = "Check for Updates",
+		Icon = "refresh-cw",
+		Callback = function()
+			task.spawn(function()
+				if type(request_) ~= "function" then
+					WindUI:Notify({ Title = "Update Check", Content = "This executor does not support HTTP requests.", Icon = "alert-circle", Duration = 3 })
+					return
+				end
+				local ok, response = pcall(request_, {
+					Url = "https://api.github.com/repos/Malduru/mm2/commits/main",
+					Method = "GET",
+					Headers = { ["Accept"] = "application/vnd.github+json" },
+				})
+				if not ok or type(response) ~= "table" or tonumber(response.StatusCode) ~= 200 or type(response.Body) ~= "string" then
+					updateInfo:SetDesc("Could not reach GitHub. Try again later.")
+					return
+				end
+				local decodedOk, data = pcall(function() return game:GetService("HttpService"):JSONDecode(response.Body) end)
+				local latest = decodedOk and type(data) == "table" and tostring(data.sha or "") or ""
+				if #latest < 7 then
+					updateInfo:SetDesc("GitHub returned an unreadable version response.")
+					return
+				end
+				local status = latest == LOCAL_SCRIPT_COMMIT and "You are up to date." or "A newer commit is available."
+				updateInfo:SetDesc("Current: " .. LOCAL_SCRIPT_COMMIT:sub(1, 7)
+					.. "\nLatest: " .. latest:sub(1, 7)
+					.. "\n" .. status
+					.. "\nNo files are downloaded or executed automatically.")
+				WindUI:Notify({ Title = "Update Comparator", Content = status, Icon = latest == LOCAL_SCRIPT_COMMIT and "check" or "download", Duration = 3 })
+			end)
+		end,
+	})
 
 	local tiktokUrl = "https://www.tiktok.com/@memetfaki2"
 
