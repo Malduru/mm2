@@ -17653,17 +17653,21 @@ do
 	end
 
 	local function resolveVotePads()
-		local lobbyNames = { "Lobby", "NormalLobby", "SummerLobby", "HalloweenLobby", "ChristmasLobby", "EasterLobby" }
+		local lobbyNames = { "RegularLobby", "Lobby", "NormalLobby", "SummerLobby", "HalloweenLobby", "ChristmasLobby", "EasterLobby" }
 		for _, name in ipairs(lobbyNames) do
 			local lob = workspace:FindFirstChild(name)
 			if lob then
+				if lob:FindFirstChild("VotePad1") then
+					return lob
+				end
 				local vp = lob:FindFirstChild("VotePads")
-				if vp then
+				if vp and vp:FindFirstChild("VotePad1") then
 					return vp
 				end
 			end
 		end
-		return workspace:FindFirstChild("VotePads", true)
+		local pad1 = workspace:FindFirstChild("VotePad1", true)
+		return pad1 and pad1.Parent or nil
 	end
 
 	local function resolveVotingPad(selection)
@@ -17711,8 +17715,9 @@ do
 		if not vp then
 			return false
 		end
-		for _, pad in ipairs(vp:GetChildren()) do
-			local vi = pad:FindFirstChild("VoteInfoGui")
+		for i = 1, 3 do
+			local pad = vp:FindFirstChild("VotePad" .. i)
+			local vi = pad and pad:FindFirstChild("VoteInfoGui")
 			if vi and vi:IsA("SurfaceGui") and vi.Enabled then
 				return true
 			end
