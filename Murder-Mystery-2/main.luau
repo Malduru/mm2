@@ -18990,6 +18990,7 @@ do
 	local emoteIdInput = ""
 	local activeEmoteTrack = nil
 	local emoteOptions = {}
+	local quickEmoteSelectors = {}
 	local function refreshEmoteOptions()
 		emoteOptions = {}
 		for name in pairs(emotePresets) do table.insert(emoteOptions, name) end
@@ -18997,6 +18998,19 @@ do
 			if not emotePresets[name] then table.insert(emoteOptions, name) end
 		end
 		table.sort(emoteOptions)
+		quickEmoteSlotOptions = { "None" }
+		for _, name in ipairs(emoteOptions) do table.insert(quickEmoteSlotOptions, name) end
+		for slot, selector in pairs(quickEmoteSelectors) do
+			pcall(function()
+				selector:SetValues(quickEmoteSlotOptions)
+				selector:Refresh(quickEmoteSlotOptions)
+				local current = quickEmoteSlots[slot] or "None"
+				if not table.find(quickEmoteSlotOptions, current) then
+					quickEmoteSlots[slot] = "None"
+					selector:SetValue("None")
+				end
+			end)
+		end
 		pcall(function() emoteSelector:SetValues(emoteOptions); emoteSelector:Refresh(emoteOptions) end)
 	end
 	local function saveCustomEmotes()
@@ -19127,7 +19141,7 @@ do
 		local currentSlot = slot
 		local initialValue = quickEmoteSlots[currentSlot] or "None"
 		if not table.find(quickEmoteSlotOptions, initialValue) then initialValue = "None" end
-		Tabs.Emotes:Dropdown({
+		quickEmoteSelectors[currentSlot] = Tabs.Emotes:Dropdown({
 			Title = "Quick Emote " .. tostring(currentSlot),
 			Values = quickEmoteSlotOptions,
 			Value = initialValue,
