@@ -18631,92 +18631,128 @@ do
 	})
 
 
-	-- Local cosmetic controls: emotes and walk animation presets.
+	-- Local cosmetic animation controls (R15).
 	Hub.CosmeticAnimationState = Hub.CosmeticAnimationState or {
-		selectedEmote = "Wave",
 		selectedWalkStyle = "Default",
-		originalWalkIds = setmetatable({}, { __mode = "k" }),
-		emoteTrack = nil,
+		selectedJumpStyle = "Default",
+		selectedSwimStyle = "Default",
+		originalAnimationIds = setmetatable({}, { __mode = "k" }),
 	}
 	local cosmeticState = Hub.CosmeticAnimationState
-	local emoteNames = { "Wave", "Point", "Cheer", "Laugh", "Dance" }
-	local walkStyles = {
-		["Default"] = nil,
-		["Bubbly"] = "910034870",
-		["Cartoony"] = "742640026",
-		["Ninja"] = "656121766",
-		["Stylish"] = "616146177",
-		["Superhero"] = "616122287",
-		["Toy"] = "782843345",
-		["Zombie"] = "616168032",
+	cosmeticState.originalAnimationIds = cosmeticState.originalAnimationIds or setmetatable({}, { __mode = "k" })
+
+	local animationStyles = {
+		Default = {},
+		Bubbly = {
+			walk = "910034870", jump = "910016857",
+			swim = "910028158", swimIdle = "910030921",
+		},
+		Cartoony = {
+			walk = "742640026", jump = "742637544",
+			swim = "742639220", swimIdle = "742638445",
+		},
+		Ninja = {
+			walk = "656121766", jump = "656117878",
+			swim = "656119721", swimIdle = "656121397",
+		},
+		Stylish = {
+			walk = "616146177", jump = "616139451",
+			swim = "616143378", swimIdle = "616144772",
+		},
+		Superhero = {
+			walk = "616122287", jump = "616115533",
+			swim = "616119360", swimIdle = "616120583",
+		},
+		Toy = {
+			walk = "782843345", jump = "782847020",
+			swim = "782844582", swimIdle = "782845736",
+		},
+		Zombie = {
+			walk = "616168032", jump = "616161997",
+			swim = "616165109", swimIdle = "616166655",
+		},
 	}
-	local function applyLocalWalkStyle(style)
-		local character_ = localPlayer.Character
-		local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
+
+	local function getAnimationObjects(character_, category)
 		local animate = character_ and character_:FindFirstChild("Animate")
-		local walkFolder = animate and animate:FindFirstChild("walk")
-		local walkAnim = walkFolder and walkFolder:FindFirstChild("WalkAnim")
-		if not (humanoid and humanoid.RigType == Enum.HumanoidRigType.R15 and walkAnim and walkAnim:IsA("Animation")) then
-			return false
+		if not animate then return {} end
+		local folderName = category == "walk" and "walk"
+			or category == "jump" and "jump"
+			or category == "swim" and "swim"
+		local folder = folderName and animate:FindFirstChild(folderName)
+		if not folder then return {} end
+		if category == "walk" then
+			return { folder:FindFirstChild("WalkAnim") }
+		elseif category == "jump" then
+			return { folder:FindFirstChild("JumpAnim") }
+		else
+			return { folder:FindFirstChild("Swim"), folder:FindFirstChild("SwimIdle") }
 		end
-		if cosmeticState.originalWalkIds[walkAnim] == nil then
-			cosmeticState.originalWalkIds[walkAnim] = walkAnim.AnimationId
-		end
-		local presetId = walkStyles[style]
-		walkAnim.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalWalkIds[walkAnim]
-		cosmeticState.selectedWalkStyle = style
-		return true
 	end
-	local function playLocalEmote(name)
+
+	local function applyLocalAnimation(category, style)
 		local character_ = localPlayer.Character
 		local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
-		if not humanoid or humanoid.Health <= 0 then
+		if not (humanoid and humanoid.RigType == Enum.HumanoidRigType.R15) then
 			return false
 		end
-		if cosmeticState.emoteTrack then
-			pcall(function() cosmeticState.emoteTrack:Stop(0.1) end)
-			cosmeticState.emoteTrack = nil
-		end
-		local ok, result = pcall(function()
-			return humanoid:PlayEmote(string.lower(name))
-		end)
-		return ok and result == true
-	end
-	Tabs.Player:Dropdown({
-		Title = "Emote Control",
-		Values = emoteNames,
-		Value = cosmeticState.selectedEmote,
-		Callback = function(name)
-			if table.find(emoteNames, name) then
-				cosmeticState.selectedEmote = name
-			end
-		end,
-	})
-	Tabs.Player:Button({
-		Title = "Play Selected Emote",
-		Desc = "Plays an emote supported by your avatar and the game.",
-		Callback = function()
-			local ok = playLocalEmote(cosmeticState.selectedEmote)
-			if not ok and WindUI then
-				WindUI:Notify({ Title = "Emote unavailable", Content = "This emote may not be equipped or supported here.", Duration = 2 })
-			end
-		end,
-	})
-	Tabs.Player:Dropdown({
-		Title = "Walk Animation",
-		Values = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie" },
-		Value = cosmeticState.selectedWalkStyle,
-		Callback = function(style)
-			if walkStyles[style] ~= nil or style == "Default" then
-				if not applyLocalWalkStyle(style) and WindUI then
-					WindUI:Notify({ Title = "Walk animation unavailable", Content = "These presets require an R15 character with an Animate script.", Duration = 2 })
+		local objects = getAnimationObjects(character_, category)
+		local found = false
+		for _, animation in ipairs(objects) do
+			if animation and animation:IsA("Animation") then
+				found = true
+				if cosmeticState.originalAnimationIds[animation] == nil then
+					cosmeticState.originalAnimationIds[animation] = animation.AnimationId
 				end
+				local styleData = animationStyles[style] or {}
+				local key = category == "swim" and (animation.Name == "SwimIdle" and "swimIdle" or "swim") or category
+				local presetId = styleData[key]
+				animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
+			end
+		end
+		if found then
+			cosmeticState["selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"] = style
+		end
+		return found
+	end
+
+	local animationOptions = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie" }
+	Tabs.Anims:Section({ Title = "Avatar Animations", TextXAlignment = "Center", TextSize = 17, Opened = true })
+	Tabs.Anims:Dropdown({
+		Title = "Walk Animation",
+		Values = animationOptions,
+		Value = cosmeticState.selectedWalkStyle or "Default",
+		Callback = function(style)
+			if animationStyles[style] and not applyLocalAnimation("walk", style) and WindUI then
+				WindUI:Notify({ Title = "Walk animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
+			end
+		end,
+	})
+	Tabs.Anims:Dropdown({
+		Title = "Jump Animation",
+		Values = animationOptions,
+		Value = cosmeticState.selectedJumpStyle or "Default",
+		Callback = function(style)
+			if animationStyles[style] and not applyLocalAnimation("jump", style) and WindUI then
+				WindUI:Notify({ Title = "Jump animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
+			end
+		end,
+	})
+	Tabs.Anims:Dropdown({
+		Title = "Swim Animation",
+		Values = animationOptions,
+		Value = cosmeticState.selectedSwimStyle or "Default",
+		Callback = function(style)
+			if animationStyles[style] and not applyLocalAnimation("swim", style) and WindUI then
+				WindUI:Notify({ Title = "Swim animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
 			end
 		end,
 	})
 	localPlayer.CharacterAdded:Connect(function()
 		task.wait(1)
-		applyLocalWalkStyle(cosmeticState.selectedWalkStyle)
+		applyLocalAnimation("walk", cosmeticState.selectedWalkStyle or "Default")
+		applyLocalAnimation("jump", cosmeticState.selectedJumpStyle or "Default")
+		applyLocalAnimation("swim", cosmeticState.selectedSwimStyle or "Default")
 	end)
 
 	Tabs.Player:Toggle({
