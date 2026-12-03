@@ -1253,10 +1253,10 @@ do
 	end)
 
 	-- Manual update comparison only: checks the latest GitHub commit; never downloads or executes code.
-	local LOCAL_SCRIPT_COMMIT = "fffaf2532df355002de3b1fe60ecc421fce2134d"
+	local LOCAL_SCRIPT_VERSION = "1.0.0"
 	local updateInfo = Tabs.Statistics:Paragraph({
 		Title = "Update Comparator",
-		Desc = "Current version: " .. LOCAL_SCRIPT_COMMIT:sub(1, 7) .. "\nPress the button to check GitHub.",
+		Desc = "Current version: " .. LOCAL_SCRIPT_VERSION .. "\nPress the button to check GitHub.",
 		Image = "git-compare",
 		ImageSize = 36,
 	})
@@ -1270,7 +1270,7 @@ do
 					return
 				end
 				local ok, response = pcall(request_, {
-					Url = "https://api.github.com/repos/Malduru/mm2/commits/main",
+					Url = "https://raw.githubusercontent.com/Malduru/mm2/main/version.txt",
 					Method = "GET",
 					Headers = { ["Accept"] = "application/vnd.github+json" },
 				})
@@ -1278,15 +1278,14 @@ do
 					updateInfo:SetDesc("Could not reach GitHub. Try again later.")
 					return
 				end
-				local decodedOk, data = pcall(function() return game:GetService("HttpService"):JSONDecode(response.Body) end)
-				local latest = decodedOk and type(data) == "table" and tostring(data.sha or "") or ""
-				if #latest < 7 then
+				local latest = tostring(response.Body):match("^%s*([%w%.%-_]+)") or ""
+				if latest == "" then
 					updateInfo:SetDesc("GitHub returned an unreadable version response.")
 					return
 				end
-				local status = latest == LOCAL_SCRIPT_COMMIT and "You are up to date." or "A newer commit is available."
-				updateInfo:SetDesc("Current: " .. LOCAL_SCRIPT_COMMIT:sub(1, 7)
-					.. "\nLatest: " .. latest:sub(1, 7)
+				local status = latest == LOCAL_SCRIPT_VERSION and "You are up to date." or "A newer version is available."
+				updateInfo:SetDesc("Current: " .. LOCAL_SCRIPT_VERSION
+					.. "\nLatest: " .. latest
 					.. "\n" .. status
 					.. "\nNo files are downloaded or executed automatically.")
 				WindUI:Notify({ Title = "Update Comparator", Content = status, Icon = latest == LOCAL_SCRIPT_COMMIT and "check" or "download", Duration = 3 })
