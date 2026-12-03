@@ -18642,6 +18642,7 @@ do
 		selectedFallStyle = "Default",
 		selectedIdleStyle = "Default",
 		selectedClimbStyle = "Default",
+		animationsEnabled = false,
 		originalAnimationIds = setmetatable({}, { __mode = "k" }),
 	}
 	local cosmeticState = Hub.CosmeticAnimationState
@@ -18719,7 +18720,11 @@ do
 			if cosmeticState.originalAnimationIds[animation] == nil then
 				cosmeticState.originalAnimationIds[animation] = animation.AnimationId
 			end
-			animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
+			if cosmeticState.animationsEnabled then
+				animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
+			else
+				animation.AnimationId = cosmeticState.originalAnimationIds[animation]
+			end
 		end
 		cosmeticState["selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"] = style
 		return true
@@ -18787,6 +18792,21 @@ do
 		{ key = "idle", title = "Idle Animation" },
 		{ key = "climb", title = "Climb Animation" },
 	}
+
+	Tabs.CustomAnimations:Toggle({
+		Title = "Enable Animations",
+		Desc = "ON: use selected animations. OFF: restore original animations.",
+		Flag = "CustomAnimations_Enabled",
+		Default = cosmeticState.animationsEnabled == true,
+		Callback = function(enabled)
+			cosmeticState.animationsEnabled = enabled == true
+			for _, categoryInfo in ipairs(animationCategories) do
+				local category = categoryInfo.key
+				local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
+				applyLocalAnimation(category, cosmeticState[stateKey] or "Default")
+			end
+		end,
+	})
 	Tabs.Anims:Section({ Title = "Avatar Animations", TextXAlignment = "Center", TextSize = 17, Opened = true })
 	local animationDropdowns = {}
 	for _, categoryInfo in ipairs(animationCategories) do
