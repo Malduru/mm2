@@ -18643,10 +18643,10 @@ do
 	Tabs.Player:Slider({
 		Title = "Spin Speed",
 		Flag = "Misc_SpinbotSpeed",
-		Value = { Min = 1, Max = 3, Default = Hub.Spinbot.speed },
-		Step = 1,
+		Value = { Min = 1, Max = 100, Default = math.clamp(tonumber(Hub.Spinbot.speed) or 1, 1, 100) },
+		Step = 0.1,
 		Callback = function(arg)
-			Hub.Spinbot.speed = math.clamp(tonumber(arg) or 1, 1, 3)
+			Hub.Spinbot.speed = math.clamp(tonumber(arg) or 1, 1, 100)
 		end,
 	})
 
