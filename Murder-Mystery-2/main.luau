@@ -1185,7 +1185,7 @@ do
 		startedAt = os.clock(),
 		lastValue = nil,
 		earned = 0,
-		peak = 0,
+		peakBalance = 0,
 		control = nil,
 	}
 	local function readPlayerCoinValue()
@@ -1214,13 +1214,14 @@ do
 				end
 			end
 			coinStats.lastValue = current
+			coinStats.peakBalance = math.max(coinStats.peakBalance, current)
 		end
 		local elapsed = math.max(1, os.clock() - coinStats.startedAt)
 		local rate = coinStats.earned / (elapsed / 60)
 		local currentText = current == nil and "Not found (leaderstats)" or tostring(math.floor(current))
 		local desc = "Current balance: " .. currentText
 			.. "\nEarned this session: " .. tostring(math.floor(coinStats.earned))
-			.. "\nBest session gain: " .. tostring(math.floor(coinStats.peak))
+			.. "\nHighest balance seen: " .. tostring(math.floor(coinStats.peakBalance))
 			.. "\nAverage gain: " .. string.format("%.1f", rate) .. " coins/min"
 			.. "\nTracking time: " .. string.format("%02d:%02d", math.floor(elapsed / 60), math.floor(elapsed % 60))
 		if coinStats.control and type(coinStats.control.SetDesc) == "function" then
@@ -1239,8 +1240,8 @@ do
 		Callback = function()
 			coinStats.startedAt = os.clock()
 			coinStats.earned = 0
-			coinStats.peak = 0
-			coinStats.lastValue = readPlayerCoinValue()
+			coinStats.peakBalance = readPlayerCoinValue() or 0
+			coinStats.lastValue = coinStats.peakBalance
 			refreshCoinStats()
 			WindUI:Notify({ Title = "Statistics", Content = "Session statistics reset.", Icon = "check", Duration = 2 })
 		end,
@@ -1252,7 +1253,7 @@ do
 		end
 	end)
 
-	-- Manual update comparison only: checks the latest GitHub commit; never downloads or executes code.
+	-- Manual update comparison only: compares the local version with version.txt; never downloads or executes code.
 	local LOCAL_SCRIPT_VERSION = "1.0.0"
 	local updateInfo = Tabs.Statistics:Paragraph({
 		Title = "Update Comparator",
@@ -1288,7 +1289,7 @@ do
 					.. "\nLatest: " .. latest
 					.. "\n" .. status
 					.. "\nNo files are downloaded or executed automatically.")
-				WindUI:Notify({ Title = "Update Comparator", Content = status, Icon = latest == LOCAL_SCRIPT_COMMIT and "check" or "download", Duration = 3 })
+				WindUI:Notify({ Title = "Update Comparator", Content = status, Icon = latest == LOCAL_SCRIPT_VERSION and "check" or "download", Duration = 3 })
 			end)
 		end,
 	})
