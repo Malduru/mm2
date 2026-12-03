@@ -13054,6 +13054,13 @@ Hub.TouchButtons.PositionQuickMenuActions = function(arg)
 		BombJump = Vector2.new(132 * n2, 48),
 		XRay = Vector2.new(82 * n2, 108),
 		Aimlock = Vector2.new(16 * n2, 138),
+		Emote1 = Vector2.new(-145 * n2, -150),
+		Emote2 = Vector2.new(-95 * n2, -205),
+		Emote3 = Vector2.new(-30 * n2, -225),
+		Emote4 = Vector2.new(40 * n2, -225),
+		Emote5 = Vector2.new(105 * n2, -205),
+		Emote6 = Vector2.new(155 * n2, -150),
+		Emote7 = Vector2.new(185 * n2, -80),
 	}
 
 	for k, action in pairs(quickMenuState.actions) do
@@ -13234,6 +13241,13 @@ Hub.TouchButtons.ToggleQuickMenu = function(arg)
 				Hub.TouchButtons.SetAimEnabled(not Hub.AimEnabled, true)
 			end,
 		},
+		{ "Emote1", "1", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(1) end end },
+		{ "Emote2", "2", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(2) end end },
+		{ "Emote3", "3", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(3) end end },
+		{ "Emote4", "4", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(4) end end },
+		{ "Emote5", "5", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(5) end end },
+		{ "Emote6", "6", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(6) end end },
+		{ "Emote7", "7", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(7) end end },
 
 	}) do
 		local textButton2 = Instance.new("TextButton")
@@ -18932,6 +18946,46 @@ do
 		["Low Cortisol Pookie Bear"] = "126680028271116",
 	}
 	local selectedEmote = cosmeticState.selectedEmote or "Low Cortisol Pookie Bear"
+	Hub.QuickEmoteSlots = Hub.QuickEmoteSlots or {}
+	local quickEmoteSlots = Hub.QuickEmoteSlots
+	local quickEmoteSlotOptions = { "None" }
+	for name in pairs(emotePresets) do table.insert(quickEmoteSlotOptions, name) end
+	for name in pairs(cosmeticState.customEmotes) do
+		if not emotePresets[name] then table.insert(quickEmoteSlotOptions, name) end
+	end
+	table.sort(quickEmoteSlotOptions, function(a, b)
+		if a == "None" then return true end
+		if b == "None" then return false end
+		return a < b
+	end)
+	local quickSlotsPath = "memetfaki2/QuickEmoteSlots.json"
+	if type(readfile) == "function" then
+		local exists = true
+		if type(isfile) == "function" then local ok, value = pcall(isfile, quickSlotsPath); exists = ok and value end
+		if exists then
+			local ok, raw = pcall(readfile, quickSlotsPath)
+			if ok and type(raw) == "string" then
+				local decodedOk, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
+				if decodedOk and type(decoded) == "table" then
+					for slot = 1, 7 do
+						if type(decoded[tostring(slot)]) == "string" then quickEmoteSlots[slot] = decoded[tostring(slot)] end
+					end
+				end
+			end
+		end
+	end
+	local function saveQuickEmoteSlots()
+		if type(writefile) ~= "function" then return false end
+		if type(isfolder) == "function" and type(makefolder) == "function" then
+			local ok, exists = pcall(isfolder, "memetfaki2")
+			if ok and not exists then pcall(makefolder, "memetfaki2") end
+		end
+		local data = {}
+		for slot = 1, 7 do data[tostring(slot)] = quickEmoteSlots[slot] or "None" end
+		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, data)
+		if not ok then return false end
+		return pcall(writefile, quickSlotsPath, encoded)
+	end
 	local emoteNameInput = ""
 	local emoteIdInput = ""
 	local activeEmoteTrack = nil
@@ -19020,6 +19074,33 @@ do
 			stopLocalEmote()
 		end
 	end
+	Hub.PlayQuickEmote = function(slot)
+		local emoteName = quickEmoteSlots[slot]
+		if not emoteName or emoteName == "None" then
+			if WindUI then WindUI:Notify({ Title = "Empty Emote Slot", Content = "Choose an emote for button " .. tostring(slot) .. " in the Emotes tab.", Duration = 2 }) end
+			return
+		end
+		local emoteId = emotePresets[emoteName] or cosmeticState.customEmotes[emoteName]
+		local cleanId = validAnimationId(emoteId)
+		local character_ = localPlayer.Character
+		local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
+		if not (cleanId and humanoid) then return end
+		stopLocalEmote()
+		local animator = humanoid:FindFirstChildOfClass("Animator")
+		if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
+		local animation = Instance.new("Animation")
+		animation.AnimationId = "rbxassetid://" .. cleanId
+		local ok, track = pcall(function() return animator:LoadAnimation(animation) end)
+		animation:Destroy()
+		if not ok or not track then
+			if WindUI then WindUI:Notify({ Title = "Emote unavailable", Content = "This emote ID could not be loaded.", Duration = 3 }) end
+			return
+		end
+		activeEmoteTrack = track
+		track.Priority = Enum.AnimationPriority.Action
+		track.Looped = false
+		pcall(function() track:Play(0.15) end)
+	end
 
 	Tabs.Emotes:Section({ Title = "Emote Player", TextXAlignment = "Center", TextSize = 17, Opened = true })
 	Tabs.Emotes:Paragraph({
@@ -19037,6 +19118,27 @@ do
 		end,
 	})
 	refreshEmoteOptions()
+	Tabs.Emotes:Section({ Title = "Mobile Quick Emote Buttons", TextXAlignment = "Center", TextSize = 17, Opened = true })
+	Tabs.Emotes:Paragraph({
+		Title = "Quick Menu Slots",
+		Desc = "Choose an emote for each number. Open Mobile Quick Menu and tap 1–7 to play it.",
+	})
+	for slot = 1, 7 do
+		local currentSlot = slot
+		local initialValue = quickEmoteSlots[currentSlot] or "None"
+		if not table.find(quickEmoteSlotOptions, initialValue) then initialValue = "None" end
+		Tabs.Emotes:Dropdown({
+			Title = "Quick Emote " .. tostring(currentSlot),
+			Values = quickEmoteSlotOptions,
+			Value = initialValue,
+			Callback = function(value)
+				quickEmoteSlots[currentSlot] = tostring(value or "None")
+				if not saveQuickEmoteSlots() and WindUI then
+					WindUI:Notify({ Title = "Save failed", Content = "Could not save quick emote slots on this device.", Duration = 3 })
+				end
+			end,
+		})
+	end
 	Tabs.Emotes:Toggle({
 		Title = "Enable Emote",
 		Desc = "ON: loop the selected emote. OFF: stop it and return to normal movement.",
