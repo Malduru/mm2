@@ -18634,8 +18634,11 @@ do
 	-- Local cosmetic animation controls (R15).
 	Hub.CosmeticAnimationState = Hub.CosmeticAnimationState or {
 		selectedWalkStyle = "Default",
+		selectedRunStyle = "Default",
 		selectedJumpStyle = "Default",
-		selectedSwimStyle = "Default",
+		selectedFallStyle = "Default",
+		selectedIdleStyle = "Default",
+		selectedClimbStyle = "Default",
 		originalAnimationIds = setmetatable({}, { __mode = "k" }),
 	}
 	local cosmeticState = Hub.CosmeticAnimationState
@@ -18644,50 +18647,55 @@ do
 	local animationStyles = {
 		Default = {},
 		Bubbly = {
-			walk = "910034870", jump = "910016857",
-			swim = "910028158", swimIdle = "910030921",
+			walk = "910034870", run = "910025107", jump = "910016857",
+			fall = "910001910", idle = "910004836", climb = "910001910",
 		},
 		Cartoony = {
-			walk = "742640026", jump = "742637544",
-			swim = "742639220", swimIdle = "742638445",
+			walk = "742640026", run = "742638842", jump = "742637544",
+			fall = "742637151", idle = "742637544", climb = "742636889",
 		},
 		Ninja = {
-			walk = "656121766", jump = "656117878",
-			swim = "656119721", swimIdle = "656121397",
+			walk = "656121766", run = "656118852", jump = "656117878",
+			fall = "656115606", idle = "656117400", climb = "656114359",
 		},
 		Stylish = {
-			walk = "616146177", jump = "616139451",
-			swim = "616143378", swimIdle = "616144772",
+			walk = "616146177", run = "616140816", jump = "616139451",
+			fall = "616134815", idle = "616136790", climb = "616133594",
 		},
 		Superhero = {
-			walk = "616122287", jump = "616115533",
-			swim = "616119360", swimIdle = "616120583",
+			walk = "616122287", run = "616117076", jump = "616115533",
+			fall = "616112295", idle = "616111295", climb = "616113536",
 		},
 		Toy = {
-			walk = "782843345", jump = "782847020",
-			swim = "782844582", swimIdle = "782845736",
+			walk = "782843345", run = "782842708", jump = "782847020",
+			fall = "782846423", idle = "782841498", climb = "782843869",
 		},
 		Zombie = {
-			walk = "616168032", jump = "616161997",
-			swim = "616165109", swimIdle = "616166655",
+			walk = "616168032", run = "616163682", jump = "616161997",
+			fall = "616157476", idle = "616158929", climb = "616156119",
 		},
 	}
 
+	local animationFolders = {
+		walk = "walk",
+		run = "run",
+		jump = "jump",
+		fall = "fall",
+		idle = "idle",
+		climb = "climb",
+	}
 	local function getAnimationObjects(character_, category)
 		local animate = character_ and character_:FindFirstChild("Animate")
-		if not animate then return {} end
-		local folderName = category == "walk" and "walk"
-			or category == "jump" and "jump"
-			or category == "swim" and "swim"
-		local folder = folderName and animate:FindFirstChild(folderName)
+		local folderName = animationFolders[category]
+		local folder = animate and folderName and animate:FindFirstChild(folderName)
 		if not folder then return {} end
-		if category == "walk" then
-			return { folder:FindFirstChild("WalkAnim") }
-		elseif category == "jump" then
-			return { folder:FindFirstChild("JumpAnim") }
-		else
-			return { folder:FindFirstChild("Swim"), folder:FindFirstChild("SwimIdle") }
+		local objects = {}
+		for _, child in ipairs(folder:GetChildren()) do
+			if child:IsA("Animation") then
+				table.insert(objects, child)
+			end
 		end
+		return objects
 	end
 
 	local function applyLocalAnimation(category, style)
@@ -18697,62 +18705,49 @@ do
 			return false
 		end
 		local objects = getAnimationObjects(character_, category)
-		local found = false
+		if #objects == 0 then return false end
+		local presetId = (animationStyles[style] or {})[category]
 		for _, animation in ipairs(objects) do
-			if animation and animation:IsA("Animation") then
-				found = true
-				if cosmeticState.originalAnimationIds[animation] == nil then
-					cosmeticState.originalAnimationIds[animation] = animation.AnimationId
-				end
-				local styleData = animationStyles[style] or {}
-				local key = category == "swim" and (animation.Name == "SwimIdle" and "swimIdle" or "swim") or category
-				local presetId = styleData[key]
-				animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
+			if cosmeticState.originalAnimationIds[animation] == nil then
+				cosmeticState.originalAnimationIds[animation] = animation.AnimationId
 			end
+			animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
 		end
-		if found then
-			cosmeticState["selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"] = style
-		end
-		return found
+		cosmeticState["selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"] = style
+		return true
 	end
 
 	local animationOptions = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie" }
+	local animationCategories = {
+		{ key = "walk", title = "Walk Animation" },
+		{ key = "run", title = "Run Animation" },
+		{ key = "jump", title = "Jump Animation" },
+		{ key = "fall", title = "Fall Animation" },
+		{ key = "idle", title = "Idle Animation" },
+		{ key = "climb", title = "Climb Animation" },
+	}
 	Tabs.Anims:Section({ Title = "Avatar Animations", TextXAlignment = "Center", TextSize = 17, Opened = true })
-	Tabs.Anims:Dropdown({
-		Title = "Walk Animation",
-		Values = animationOptions,
-		Value = cosmeticState.selectedWalkStyle or "Default",
-		Callback = function(style)
-			if animationStyles[style] and not applyLocalAnimation("walk", style) and WindUI then
-				WindUI:Notify({ Title = "Walk animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
-			end
-		end,
-	})
-	Tabs.Anims:Dropdown({
-		Title = "Jump Animation",
-		Values = animationOptions,
-		Value = cosmeticState.selectedJumpStyle or "Default",
-		Callback = function(style)
-			if animationStyles[style] and not applyLocalAnimation("jump", style) and WindUI then
-				WindUI:Notify({ Title = "Jump animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
-			end
-		end,
-	})
-	Tabs.Anims:Dropdown({
-		Title = "Swim Animation",
-		Values = animationOptions,
-		Value = cosmeticState.selectedSwimStyle or "Default",
-		Callback = function(style)
-			if animationStyles[style] and not applyLocalAnimation("swim", style) and WindUI then
-				WindUI:Notify({ Title = "Swim animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
-			end
-		end,
-	})
+	for _, categoryInfo in ipairs(animationCategories) do
+		local category = categoryInfo.key
+		local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
+		Tabs.Anims:Dropdown({
+			Title = categoryInfo.title,
+			Values = animationOptions,
+			Value = cosmeticState[stateKey] or "Default",
+			Callback = function(style)
+				if animationStyles[style] and not applyLocalAnimation(category, style) and WindUI then
+					WindUI:Notify({ Title = "Animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
+				end
+			end,
+		})
+	end
 	localPlayer.CharacterAdded:Connect(function()
 		task.wait(1)
-		applyLocalAnimation("walk", cosmeticState.selectedWalkStyle or "Default")
-		applyLocalAnimation("jump", cosmeticState.selectedJumpStyle or "Default")
-		applyLocalAnimation("swim", cosmeticState.selectedSwimStyle or "Default")
+		for _, categoryInfo in ipairs(animationCategories) do
+			local category = categoryInfo.key
+			local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
+			applyLocalAnimation(category, cosmeticState[stateKey] or "Default")
+		end
 	end)
 
 	Tabs.Player:Toggle({
