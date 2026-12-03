@@ -1128,10 +1128,6 @@ do
 		budgetYield()
 		local kromTab = Window:Tab({ Title = "Krom", Icon = "message-circle" })
 		budgetYield()
-		local customAnimationsTab = Window:Tab({ Title = "Custom Animations", Icon = "layers" })
-		budgetYield()
-		local emotesTab = Window:Tab({ Title = "Emotes", Icon = "smile" })
-		budgetYield()
 		local visualsTab = Window:Tab({ Title = "Visuals", Icon = "eye" })
 		budgetYield()
 		local crosshairTab = Window:Tab({ Title = "Crosshair", Icon = "crosshair" })
@@ -1168,8 +1164,6 @@ do
 			Teleports = teleportsTab,
 			Settings = settingsTab,
 			Krom = kromTab,
-			CustomAnimations = customAnimationsTab,
-			Emotes = emotesTab,
 		}
 
 		tbl3.ESP = tbl3.Visuals
@@ -13054,13 +13048,6 @@ Hub.TouchButtons.PositionQuickMenuActions = function(arg)
 		BombJump = Vector2.new(132 * n2, 48),
 		XRay = Vector2.new(82 * n2, 108),
 		Aimlock = Vector2.new(16 * n2, 138),
-		Emote1 = Vector2.new(-145 * n2, -150),
-		Emote2 = Vector2.new(-95 * n2, -205),
-		Emote3 = Vector2.new(-30 * n2, -225),
-		Emote4 = Vector2.new(40 * n2, -225),
-		Emote5 = Vector2.new(105 * n2, -205),
-		Emote6 = Vector2.new(155 * n2, -150),
-		Emote7 = Vector2.new(185 * n2, -80),
 	}
 
 	for k, action in pairs(quickMenuState.actions) do
@@ -13241,13 +13228,6 @@ Hub.TouchButtons.ToggleQuickMenu = function(arg)
 				Hub.TouchButtons.SetAimEnabled(not Hub.AimEnabled, true)
 			end,
 		},
-		{ "Emote1", "1", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(1) end end },
-		{ "Emote2", "2", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(2) end end },
-		{ "Emote3", "3", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(3) end end },
-		{ "Emote4", "4", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(4) end end },
-		{ "Emote5", "5", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(5) end end },
-		{ "Emote6", "6", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(6) end end },
-		{ "Emote7", "7", function() if Hub.PlayQuickEmote then Hub.PlayQuickEmote(7) end end },
 
 	}) do
 		local textButton2 = Instance.new("TextButton")
@@ -18659,7 +18639,6 @@ do
 		selectedFallStyle = "Default",
 		selectedIdleStyle = "Default",
 		selectedClimbStyle = "Default",
-		animationsEnabled = false,
 		originalAnimationIds = setmetatable({}, { __mode = "k" }),
 	}
 	local cosmeticState = Hub.CosmeticAnimationState
@@ -18737,11 +18716,7 @@ do
 			if cosmeticState.originalAnimationIds[animation] == nil then
 				cosmeticState.originalAnimationIds[animation] = animation.AnimationId
 			end
-			if cosmeticState.animationsEnabled then
-				animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
-			else
-				animation.AnimationId = cosmeticState.originalAnimationIds[animation]
-			end
+			animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
 		end
 		cosmeticState["selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"] = style
 		return true
@@ -18809,21 +18784,6 @@ do
 		{ key = "idle", title = "Idle Animation" },
 		{ key = "climb", title = "Climb Animation" },
 	}
-
-	Tabs.CustomAnimations:Toggle({
-		Title = "Enable Animations",
-		Desc = "ON: use selected animations. OFF: restore original animations.",
-		Flag = "CustomAnimations_Enabled",
-		Default = cosmeticState.animationsEnabled == true,
-		Callback = function(enabled)
-			cosmeticState.animationsEnabled = enabled == true
-			for _, categoryInfo in ipairs(animationCategories) do
-				local category = categoryInfo.key
-				local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
-				applyLocalAnimation(category, cosmeticState[stateKey] or "Default")
-			end
-		end,
-	})
 	Tabs.Anims:Section({ Title = "Avatar Animations", TextXAlignment = "Center", TextSize = 17, Opened = true })
 	local animationDropdowns = {}
 	for _, categoryInfo in ipairs(animationCategories) do
@@ -18842,21 +18802,21 @@ do
 	end
 	refreshAnimationOptions()
 
-	Tabs.CustomAnimations:Section({ Title = "Custom Animation Packs", TextXAlignment = "Center", TextSize = 17, Opened = true })
+	Tabs.Anims:Section({ Title = "Custom Animation Packs", TextXAlignment = "Center", TextSize = 17, Opened = true })
 	local customPackName = ""
 	local customPackIds = { walk = "", run = "", jump = "", fall = "", idle = "", climb = "" }
 	local selectedCustomPack = ""
-	Tabs.CustomAnimations:Input({ Title = "Pack Name", Type = "Input", Placeholder = "e.g. My Animation Pack", Callback = function(value) customPackName = tostring(value or "") end })
+	Tabs.Anims:Input({ Title = "Pack Name", Type = "Input", Placeholder = "e.g. My Animation Pack", Callback = function(value) customPackName = tostring(value or "") end })
 	for _, categoryInfo in ipairs(animationCategories) do
 		local category = categoryInfo.key
-		Tabs.CustomAnimations:Input({
+		Tabs.Anims:Input({
 			Title = categoryInfo.title .. " ID",
 			Type = "Input",
 			Placeholder = "Paste numeric animation ID",
 			Callback = function(value) customPackIds[category] = tostring(value or "") end,
 		})
 	end
-	local customPackSelector = Tabs.CustomAnimations:Dropdown({
+	local customPackSelector = Tabs.Anims:Dropdown({
 		Title = "Saved Custom Packs",
 		Values = (function()
 			local values = {}
@@ -18866,7 +18826,7 @@ do
 		end)(),
 		Callback = function(value) selectedCustomPack = tostring(value or "") end,
 	})
-	Tabs.CustomAnimations:Button({
+	Tabs.Anims:Button({
 		Title = "Save Custom Pack",
 		Icon = "save",
 		Callback = function()
@@ -18903,7 +18863,7 @@ do
 			if WindUI then WindUI:Notify({ Title = "Pack saved", Content = packName .. " saved on this device.", Duration = 3 }) end
 		end,
 	})
-	Tabs.CustomAnimations:Button({
+	Tabs.Anims:Button({
 		Title = "Apply Selected Custom Pack",
 		Icon = "play",
 		Callback = function()
@@ -18918,7 +18878,7 @@ do
 			if WindUI then WindUI:Notify({ Title = "Custom pack applied", Content = selectedCustomPack, Duration = 3 }) end
 		end,
 	})
-	Tabs.CustomAnimations:Button({
+	Tabs.Anims:Button({
 		Title = "Delete Selected Custom Pack",
 		Icon = "trash",
 		Callback = function()
@@ -18937,289 +18897,6 @@ do
 			end
 		end,
 	})
-
-	-- Local cosmetic emote player. It only plays on this client's character.
-	cosmeticState.customEmotes = cosmeticState.customEmotes or {}
-	cosmeticState.emoteEnabled = cosmeticState.emoteEnabled == true
-	local customEmotePath = "memetfaki2/CustomEmotePacks.json"
-	local emotePresets = {
-		["Low Cortisol Pookie Bear"] = "126680028271116",
-	}
-	local selectedEmote = cosmeticState.selectedEmote or "Low Cortisol Pookie Bear"
-	Hub.QuickEmoteSlots = Hub.QuickEmoteSlots or {}
-	local quickEmoteSlots = Hub.QuickEmoteSlots
-	local quickEmoteSlotOptions = { "None" }
-	for name in pairs(emotePresets) do table.insert(quickEmoteSlotOptions, name) end
-	for name in pairs(cosmeticState.customEmotes) do
-		if not emotePresets[name] then table.insert(quickEmoteSlotOptions, name) end
-	end
-	table.sort(quickEmoteSlotOptions, function(a, b)
-		if a == "None" then return true end
-		if b == "None" then return false end
-		return a < b
-	end)
-	local quickSlotsPath = "memetfaki2/QuickEmoteSlots.json"
-	if type(readfile) == "function" then
-		local exists = true
-		if type(isfile) == "function" then local ok, value = pcall(isfile, quickSlotsPath); exists = ok and value end
-		if exists then
-			local ok, raw = pcall(readfile, quickSlotsPath)
-			if ok and type(raw) == "string" then
-				local decodedOk, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
-				if decodedOk and type(decoded) == "table" then
-					for slot = 1, 7 do
-						if type(decoded[tostring(slot)]) == "string" then quickEmoteSlots[slot] = decoded[tostring(slot)] end
-					end
-				end
-			end
-		end
-	end
-	local function saveQuickEmoteSlots()
-		if type(writefile) ~= "function" then return false end
-		if type(isfolder) == "function" and type(makefolder) == "function" then
-			local ok, exists = pcall(isfolder, "memetfaki2")
-			if ok and not exists then pcall(makefolder, "memetfaki2") end
-		end
-		local data = {}
-		for slot = 1, 7 do data[tostring(slot)] = quickEmoteSlots[slot] or "None" end
-		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, data)
-		if not ok then return false end
-		return pcall(writefile, quickSlotsPath, encoded)
-	end
-	local emoteNameInput = ""
-	local emoteIdInput = ""
-	local activeEmoteTrack = nil
-	local emoteOptions = {}
-	local quickEmoteSelectors = {}
-	local function refreshEmoteOptions()
-		emoteOptions = {}
-		for name in pairs(emotePresets) do table.insert(emoteOptions, name) end
-		for name in pairs(cosmeticState.customEmotes) do
-			if not emotePresets[name] then table.insert(emoteOptions, name) end
-		end
-		table.sort(emoteOptions)
-		quickEmoteSlotOptions = { "None" }
-		for _, name in ipairs(emoteOptions) do table.insert(quickEmoteSlotOptions, name) end
-		for slot, selector in pairs(quickEmoteSelectors) do
-			pcall(function()
-				selector:SetValues(quickEmoteSlotOptions)
-				selector:Refresh(quickEmoteSlotOptions)
-				local current = quickEmoteSlots[slot] or "None"
-				if not table.find(quickEmoteSlotOptions, current) then
-					quickEmoteSlots[slot] = "None"
-					selector:SetValue("None")
-				end
-			end)
-		end
-		pcall(function() emoteSelector:SetValues(emoteOptions); emoteSelector:Refresh(emoteOptions) end)
-	end
-	local function saveCustomEmotes()
-		if type(writefile) ~= "function" then return false end
-		if type(isfolder) == "function" and type(makefolder) == "function" then
-			local folderOk, folderExists = pcall(isfolder, "memetfaki2")
-			if folderOk and not folderExists then pcall(makefolder, "memetfaki2") end
-		end
-		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, cosmeticState.customEmotes)
-		if not ok then return false end
-		return pcall(writefile, customEmotePath, encoded)
-	end
-	if type(readfile) == "function" then
-		local fileExists = true
-		if type(isfile) == "function" then
-			local checkOk, exists = pcall(isfile, customEmotePath)
-			fileExists = checkOk and exists
-		end
-		if fileExists then
-			local readOk, raw = pcall(readfile, customEmotePath)
-			if readOk and type(raw) == "string" then
-				local decodedOk, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
-				if decodedOk and type(decoded) == "table" then
-					for packName, emoteId in pairs(decoded) do
-						local cleanId = validAnimationId(emoteId)
-						if type(packName) == "string" and #packName > 0 and #packName <= 32 and cleanId and not emotePresets[packName] then
-							cosmeticState.customEmotes[packName] = cleanId
-						end
-					end
-				end
-			end
-		end
-	end
-	local function stopLocalEmote()
-		if activeEmoteTrack then
-			pcall(function() activeEmoteTrack:Stop(0.15) end)
-			pcall(function() activeEmoteTrack:Destroy() end)
-			activeEmoteTrack = nil
-		end
-	end
-	local function playLocalEmote()
-		stopLocalEmote()
-		local emoteId = emotePresets[selectedEmote] or cosmeticState.customEmotes[selectedEmote]
-		local cleanId = validAnimationId(emoteId)
-		local character_ = localPlayer.Character
-		local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
-		if not (cleanId and humanoid) then return false end
-		local animator = humanoid:FindFirstChildOfClass("Animator")
-		if not animator then
-			animator = Instance.new("Animator")
-			animator.Parent = humanoid
-		end
-		local animation = Instance.new("Animation")
-		animation.AnimationId = "rbxassetid://" .. cleanId
-		local ok, track = pcall(function() return animator:LoadAnimation(animation) end)
-		animation:Destroy()
-		if not ok or not track then return false end
-		activeEmoteTrack = track
-		track.Priority = Enum.AnimationPriority.Action
-		track.Looped = true
-		local playOk = pcall(function() track:Play(0.15) end)
-		if not playOk then
-			stopLocalEmote()
-			return false
-		end
-		return true
-	end
-	local function setEmoteEnabled(enabled)
-		cosmeticState.emoteEnabled = enabled == true
-		if cosmeticState.emoteEnabled then
-			if not playLocalEmote() and WindUI then
-				WindUI:Notify({ Title = "Emote unavailable", Content = "Roblox may not allow this catalog ID to load as a direct animation in this experience.", Duration = 4 })
-			end
-		else
-			stopLocalEmote()
-		end
-	end
-	Hub.PlayQuickEmote = function(slot)
-		local emoteName = quickEmoteSlots[slot]
-		if not emoteName or emoteName == "None" then
-			if WindUI then WindUI:Notify({ Title = "Empty Emote Slot", Content = "Choose an emote for button " .. tostring(slot) .. " in the Emotes tab.", Duration = 2 }) end
-			return
-		end
-		local emoteId = emotePresets[emoteName] or cosmeticState.customEmotes[emoteName]
-		local cleanId = validAnimationId(emoteId)
-		local character_ = localPlayer.Character
-		local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
-		if not (cleanId and humanoid) then return end
-		stopLocalEmote()
-		local animator = humanoid:FindFirstChildOfClass("Animator")
-		if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
-		local animation = Instance.new("Animation")
-		animation.AnimationId = "rbxassetid://" .. cleanId
-		local ok, track = pcall(function() return animator:LoadAnimation(animation) end)
-		animation:Destroy()
-		if not ok or not track then
-			if WindUI then WindUI:Notify({ Title = "Emote unavailable", Content = "This emote ID could not be loaded.", Duration = 3 }) end
-			return
-		end
-		activeEmoteTrack = track
-		track.Priority = Enum.AnimationPriority.Action
-		track.Looped = false
-		pcall(function() track:Play(0.15) end)
-	end
-
-	Tabs.Emotes:Section({ Title = "Emote Player", TextXAlignment = "Center", TextSize = 17, Opened = true })
-	Tabs.Emotes:Paragraph({
-		Title = "Example Emote",
-		Desc = "Low Cortisol Pookie Bear • ID: 126680028271116",
-	})
-	local emoteSelector = Tabs.Emotes:Dropdown({
-		Title = "Select Emote",
-		Values = emoteOptions,
-		Value = selectedEmote,
-		Callback = function(value)
-			selectedEmote = tostring(value or "")
-			cosmeticState.selectedEmote = selectedEmote
-			if cosmeticState.emoteEnabled then setEmoteEnabled(true) end
-		end,
-	})
-	refreshEmoteOptions()
-	Tabs.Emotes:Section({ Title = "Mobile Quick Emote Buttons", TextXAlignment = "Center", TextSize = 17, Opened = true })
-	Tabs.Emotes:Paragraph({
-		Title = "Quick Menu Slots",
-		Desc = "Choose an emote for each number. Open Mobile Quick Menu and tap 1–7 to play it.",
-	})
-	for slot = 1, 7 do
-		local currentSlot = slot
-		local initialValue = quickEmoteSlots[currentSlot] or "None"
-		if not table.find(quickEmoteSlotOptions, initialValue) then initialValue = "None" end
-		quickEmoteSelectors[currentSlot] = Tabs.Emotes:Dropdown({
-			Title = "Quick Emote " .. tostring(currentSlot),
-			Values = quickEmoteSlotOptions,
-			Value = initialValue,
-			Callback = function(value)
-				quickEmoteSlots[currentSlot] = tostring(value or "None")
-				if not saveQuickEmoteSlots() and WindUI then
-					WindUI:Notify({ Title = "Save failed", Content = "Could not save quick emote slots on this device.", Duration = 3 })
-				end
-			end,
-		})
-	end
-	Tabs.Emotes:Toggle({
-		Title = "Enable Emote",
-		Desc = "ON: loop the selected emote. OFF: stop it and return to normal movement.",
-		Flag = "CustomEmotes_Enabled",
-		Default = cosmeticState.emoteEnabled,
-		Callback = setEmoteEnabled,
-	})
-	Tabs.Emotes:Section({ Title = "Custom Emote Packs", TextXAlignment = "Center", TextSize = 17, Opened = true })
-	Tabs.Emotes:Input({
-		Title = "Emote Name",
-		Type = "Input",
-		Placeholder = "e.g. My Emote",
-		Callback = function(value) emoteNameInput = tostring(value or "") end,
-	})
-	Tabs.Emotes:Input({
-		Title = "Emote Animation ID",
-		Type = "Input",
-		Placeholder = "Paste numeric catalog / animation ID",
-		Callback = function(value) emoteIdInput = tostring(value or "") end,
-	})
-	Tabs.Emotes:Button({
-		Title = "Save Custom Emote",
-		Icon = "save",
-		Callback = function()
-			local name = emoteNameInput:match("^%s*(.-)%s*$")
-			local id = validAnimationId(emoteIdInput)
-			if name == "" or #name > 32 or emotePresets[name] then
-				if WindUI then WindUI:Notify({ Title = "Invalid emote name", Content = "Enter a unique name (up to 32 characters).", Duration = 3 }) end
-				return
-			end
-			if not id then
-				if WindUI then WindUI:Notify({ Title = "Invalid emote ID", Content = "Use numbers only.", Duration = 3 }) end
-				return
-			end
-			cosmeticState.customEmotes[name] = id
-			if not saveCustomEmotes() then
-				if WindUI then WindUI:Notify({ Title = "Save failed", Content = "This executor may not support local file saving.", Duration = 3 }) end
-				return
-			end
-			selectedEmote = name
-			cosmeticState.selectedEmote = name
-			refreshEmoteOptions()
-			pcall(function() emoteSelector:SetValue(name); emoteSelector:Select(name) end)
-			if WindUI then WindUI:Notify({ Title = "Emote saved", Content = name .. " was saved on this device.", Duration = 3 }) end
-		end,
-	})
-	Tabs.Emotes:Button({
-		Title = "Delete Selected Custom Emote",
-		Icon = "trash",
-		Callback = function()
-			if not cosmeticState.customEmotes[selectedEmote] then
-				if WindUI then WindUI:Notify({ Title = "Select a custom emote", Content = "Built-in example emotes cannot be deleted.", Duration = 3 }) end
-				return
-			end
-			if selectedEmote == selectedEmote and cosmeticState.emoteEnabled then setEmoteEnabled(false) end
-			cosmeticState.customEmotes[selectedEmote] = nil
-			if saveCustomEmotes() then
-				selectedEmote = "Low Cortisol Pookie Bear"
-				cosmeticState.selectedEmote = selectedEmote
-				refreshEmoteOptions()
-				pcall(function() emoteSelector:SetValue(selectedEmote); emoteSelector:Select(selectedEmote) end)
-				if WindUI then WindUI:Notify({ Title = "Emote deleted", Content = "Custom emote removed from this device.", Duration = 3 }) end
-			elseif WindUI then
-				WindUI:Notify({ Title = "Delete failed", Content = "Could not update the local emote file.", Duration = 3 })
-			end
-		end,
-	})
 	localPlayer.CharacterAdded:Connect(function()
 		task.wait(1)
 		for _, categoryInfo in ipairs(animationCategories) do
@@ -19227,7 +18904,6 @@ do
 			local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
 			applyLocalAnimation(category, cosmeticState[stateKey] or "Default")
 		end
-		if cosmeticState.emoteEnabled then playLocalEmote() end
 	end)
 
 	Tabs.Player:Toggle({
