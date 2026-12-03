@@ -1128,6 +1128,8 @@ do
 		budgetYield()
 		local kromTab = Window:Tab({ Title = "Krom", Icon = "message-circle" })
 		budgetYield()
+		local customAnimationsTab = Window:Tab({ Title = "Custom Animations", Icon = "layers" })
+		budgetYield()
 		local visualsTab = Window:Tab({ Title = "Visuals", Icon = "eye" })
 		budgetYield()
 		local crosshairTab = Window:Tab({ Title = "Crosshair", Icon = "crosshair" })
@@ -1164,6 +1166,7 @@ do
 			Teleports = teleportsTab,
 			Settings = settingsTab,
 			Krom = kromTab,
+			CustomAnimations = customAnimationsTab,
 		}
 
 		tbl3.ESP = tbl3.Visuals
@@ -18802,21 +18805,21 @@ do
 	end
 	refreshAnimationOptions()
 
-	Tabs.Anims:Section({ Title = "Custom Animation Packs", TextXAlignment = "Center", TextSize = 17, Opened = true })
+	Tabs.CustomAnimations:Section({ Title = "Custom Animation Packs", TextXAlignment = "Center", TextSize = 17, Opened = true })
 	local customPackName = ""
 	local customPackIds = { walk = "", run = "", jump = "", fall = "", idle = "", climb = "" }
 	local selectedCustomPack = ""
-	Tabs.Anims:Input({ Title = "Pack Name", Type = "Input", Placeholder = "e.g. My Animation Pack", Callback = function(value) customPackName = tostring(value or "") end })
+	Tabs.CustomAnimations:Input({ Title = "Pack Name", Type = "Input", Placeholder = "e.g. My Animation Pack", Callback = function(value) customPackName = tostring(value or "") end })
 	for _, categoryInfo in ipairs(animationCategories) do
 		local category = categoryInfo.key
-		Tabs.Anims:Input({
+		Tabs.CustomAnimations:Input({
 			Title = categoryInfo.title .. " ID",
 			Type = "Input",
 			Placeholder = "Paste numeric animation ID",
 			Callback = function(value) customPackIds[category] = tostring(value or "") end,
 		})
 	end
-	local customPackSelector = Tabs.Anims:Dropdown({
+	local customPackSelector = Tabs.CustomAnimations:Dropdown({
 		Title = "Saved Custom Packs",
 		Values = (function()
 			local values = {}
@@ -18826,7 +18829,7 @@ do
 		end)(),
 		Callback = function(value) selectedCustomPack = tostring(value or "") end,
 	})
-	Tabs.Anims:Button({
+	Tabs.CustomAnimations:Button({
 		Title = "Save Custom Pack",
 		Icon = "save",
 		Callback = function()
@@ -18863,7 +18866,7 @@ do
 			if WindUI then WindUI:Notify({ Title = "Pack saved", Content = packName .. " saved on this device.", Duration = 3 }) end
 		end,
 	})
-	Tabs.Anims:Button({
+	Tabs.CustomAnimations:Button({
 		Title = "Apply Selected Custom Pack",
 		Icon = "play",
 		Callback = function()
@@ -18878,7 +18881,7 @@ do
 			if WindUI then WindUI:Notify({ Title = "Custom pack applied", Content = selectedCustomPack, Duration = 3 }) end
 		end,
 	})
-	Tabs.Anims:Button({
+	Tabs.CustomAnimations:Button({
 		Title = "Delete Selected Custom Pack",
 		Icon = "trash",
 		Callback = function()
