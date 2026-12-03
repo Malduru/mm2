@@ -18724,7 +18724,7 @@ do
 
 	local animationOptions = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie", "Jolly" }
 	cosmeticState.customPacks = cosmeticState.customPacks or {}
-	local customPackPath = "Foxname/CustomAnimationPacks.json"
+	local customPackPath = "memetfaki2/CustomAnimationPacks.json"
 	local HttpService = game:GetService("HttpService")
 	local function validAnimationId(value)
 		local id = tostring(value or ""):match("^%s*(%d+)%s*$")
@@ -18744,8 +18744,8 @@ do
 	local function saveCustomPacks()
 		if type(writefile) ~= "function" then return false end
 		if type(isfolder) == "function" and type(makefolder) == "function" then
-			local folderOk, folderExists = pcall(isfolder, "Foxname")
-			if folderOk and not folderExists then pcall(makefolder, "Foxname") end
+			local folderOk, folderExists = pcall(isfolder, "memetfaki2")
+			if folderOk and not folderExists then pcall(makefolder, "memetfaki2") end
 		end
 		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, cosmeticState.customPacks)
 		if not ok then return false end
