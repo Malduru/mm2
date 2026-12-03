@@ -1787,6 +1787,8 @@ Hub.Crosshair = {
 	},
 }
 
+Hub.Spinbot = { enabled = false, speed = 1, connection = nil, humanoid = nil, originalAutoRotate = nil }
+
 Hub.HitboxExpander = {
 	enabled = false,
 	size = 6,
@@ -8340,6 +8342,55 @@ do
 			end
 
 			WindUI:Notify({ Title = "Crosshair Updated", Content = v9, Icon = "check", Duration = 2 })
+		end)
+	end
+
+	Hub.Spinbot.RestoreHumanoid = function()
+		local spinbot = Hub.Spinbot
+
+		if spinbot.humanoid and spinbot.humanoid.Parent and spinbot.originalAutoRotate ~= nil then
+			spinbot.humanoid.AutoRotate = spinbot.originalAutoRotate
+		end
+
+		spinbot.humanoid = nil
+		spinbot.originalAutoRotate = nil
+	end
+
+	Hub.Spinbot.SetEnabled = function(arg)
+		local spinbot = Hub.Spinbot
+		spinbot.enabled = arg and true or false
+
+		if spinbot.connection then
+			spinbot.connection:Disconnect()
+			spinbot.connection = nil
+		end
+
+		Hub.Spinbot.RestoreHumanoid()
+		if not spinbot.enabled then
+			return
+		end
+
+		spinbot.connection = RunService.Heartbeat:Connect(function(deltaTime)
+			if not spinbot.enabled then
+				return
+			end
+			local character_ = localPlayer.Character
+			local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
+			character_ = character_ and character_:FindFirstChild("HumanoidRootPart")
+			if not humanoid or not character_ or humanoid.Health <= 0 then
+				return
+			end
+
+			if spinbot.humanoid ~= humanoid then
+				Hub.Spinbot.RestoreHumanoid()
+				spinbot.humanoid = humanoid
+				spinbot.originalAutoRotate = humanoid.AutoRotate
+				humanoid.AutoRotate = false
+			elseif humanoid.AutoRotate then
+				humanoid.AutoRotate = false
+			end
+
+			character_.CFrame = character_.CFrame * CFrame.Angles(0, math.rad(spinbot.speed * 1440 * deltaTime), 0)
 		end)
 	end
 
@@ -18576,6 +18627,26 @@ do
 		Desc = "Automatically unfreezes after 15 seconds",
 		Callback = function()
 			fn55("Sheriff")
+		end,
+	})
+
+
+	Tabs.Player:Toggle({
+		Title = "Spinbot",
+		Flag = "Misc_Spinbot",
+		Default = false,
+		Callback = function(arg)
+			Hub.Spinbot.SetEnabled(arg)
+		end,
+	})
+
+	Tabs.Player:Slider({
+		Title = "Spin Speed",
+		Flag = "Misc_SpinbotSpeed",
+		Value = { Min = 1, Max = 3, Default = Hub.Spinbot.speed },
+		Step = 1,
+		Callback = function(arg)
+			Hub.Spinbot.speed = math.clamp(tonumber(arg) or 1, 1, 3)
 		end,
 	})
 
