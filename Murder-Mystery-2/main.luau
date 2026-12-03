@@ -18743,8 +18743,9 @@ do
 	end
 	local function saveCustomPacks()
 		if type(writefile) ~= "function" then return false end
-		if type(isfolder) == "function" and not isfolder("Foxname") and type(makefolder) == "function" then
-			pcall(makefolder, "Foxname")
+		if type(isfolder) == "function" and type(makefolder) == "function" then
+			local folderOk, folderExists = pcall(isfolder, "Foxname")
+			if folderOk and not folderExists then pcall(makefolder, "Foxname") end
 		end
 		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, cosmeticState.customPacks)
 		if not ok then return false end
@@ -18793,7 +18794,7 @@ do
 			Values = animationOptions,
 			Value = cosmeticState[stateKey] or "Default",
 			Callback = function(style)
-				if animationStyles[style] and not applyLocalAnimation(category, style) and WindUI then
+				if (animationStyles[style] or (cosmeticState.customPacks and cosmeticState.customPacks[style])) and not applyLocalAnimation(category, style) and WindUI then
 					WindUI:Notify({ Title = "Animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
 				end
 			end,
