@@ -18674,10 +18674,6 @@ do
 			walk = "616168032", run = "616163682", jump = "616161997",
 			fall = "616157476", idle = "616158929", climb = "616156119",
 		},
-		Jolly = {
-			walk = "83096586914276", run = "71971990553119", jump = "86777047181866",
-			fall = "83063007119941", idle = "121468276202179", climb = "73563861115457",
-		},
 	}
 
 	local animationFolders = {
@@ -18710,8 +18706,7 @@ do
 		end
 		local objects = getAnimationObjects(character_, category)
 		if #objects == 0 then return false end
-		local styleData = animationStyles[style] or (cosmeticState.customPacks and cosmeticState.customPacks[style]) or {}
-		local presetId = styleData[category]
+		local presetId = (animationStyles[style] or {})[category]
 		for _, animation in ipairs(objects) do
 			if cosmeticState.originalAnimationIds[animation] == nil then
 				cosmeticState.originalAnimationIds[animation] = animation.AnimationId
@@ -18722,60 +18717,7 @@ do
 		return true
 	end
 
-	local animationOptions = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie", "Jolly" }
-	cosmeticState.customPacks = cosmeticState.customPacks or {}
-	local customPackPath = "memetfaki2/CustomAnimationPacks.json"
-	local HttpService = game:GetService("HttpService")
-	local function validAnimationId(value)
-		local id = tostring(value or ""):match("^%s*(%d+)%s*$")
-		return id and #id <= 20 and id or nil
-	end
-	local function refreshAnimationOptions()
-		local values = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie", "Jolly" }
-		for packName in pairs(cosmeticState.customPacks) do
-			if not table.find(values, packName) then table.insert(values, packName) end
-		end
-		animationOptions = values
-		for _, control in pairs(animationDropdowns or {}) do
-			pcall(function() control:SetValues(values) end)
-			pcall(function() control:Refresh(values) end)
-		end
-	end
-	local function saveCustomPacks()
-		if type(writefile) ~= "function" then return false end
-		if type(isfolder) == "function" and type(makefolder) == "function" then
-			local folderOk, folderExists = pcall(isfolder, "memetfaki2")
-			if folderOk and not folderExists then pcall(makefolder, "memetfaki2") end
-		end
-		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, cosmeticState.customPacks)
-		if not ok then return false end
-		local writeOk = pcall(writefile, customPackPath, encoded)
-		return writeOk
-	end
-	if type(readfile) == "function" then
-		local fileExists = true
-		if type(isfile) == "function" then
-			local checkOk, exists = pcall(isfile, customPackPath)
-			fileExists = checkOk and exists
-		end
-		if fileExists then
-			local readOk, raw = pcall(readfile, customPackPath)
-			if readOk and type(raw) == "string" then
-				local decodedOk, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
-				if decodedOk and type(decoded) == "table" then
-					for packName, packData in pairs(decoded) do
-						if type(packName) == "string" and type(packData) == "table" and #packName <= 32 then
-							local clean = {}
-							for _, category in ipairs({ "walk", "run", "jump", "fall", "idle", "climb" }) do
-								clean[category] = validAnimationId(packData[category])
-							end
-							cosmeticState.customPacks[packName] = clean
-						end
-					end
-				end
-			end
-		end
-	end
+	local animationOptions = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie" }
 	local animationCategories = {
 		{ key = "walk", title = "Walk Animation" },
 		{ key = "run", title = "Run Animation" },
@@ -18785,118 +18727,20 @@ do
 		{ key = "climb", title = "Climb Animation" },
 	}
 	Tabs.Anims:Section({ Title = "Avatar Animations", TextXAlignment = "Center", TextSize = 17, Opened = true })
-	local animationDropdowns = {}
 	for _, categoryInfo in ipairs(animationCategories) do
 		local category = categoryInfo.key
 		local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
-		animationDropdowns[category] = Tabs.Anims:Dropdown({
+		Tabs.Anims:Dropdown({
 			Title = categoryInfo.title,
 			Values = animationOptions,
 			Value = cosmeticState[stateKey] or "Default",
 			Callback = function(style)
-				if (animationStyles[style] or (cosmeticState.customPacks and cosmeticState.customPacks[style])) and not applyLocalAnimation(category, style) and WindUI then
+				if animationStyles[style] and not applyLocalAnimation(category, style) and WindUI then
 					WindUI:Notify({ Title = "Animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
 				end
 			end,
 		})
 	end
-	refreshAnimationOptions()
-
-	Tabs.Anims:Section({ Title = "Custom Animation Packs", TextXAlignment = "Center", TextSize = 17, Opened = true })
-	local customPackName = ""
-	local customPackIds = { walk = "", run = "", jump = "", fall = "", idle = "", climb = "" }
-	local selectedCustomPack = ""
-	Tabs.Anims:Input({ Title = "Pack Name", Type = "Input", Placeholder = "e.g. My Animation Pack", Callback = function(value) customPackName = tostring(value or "") end })
-	for _, categoryInfo in ipairs(animationCategories) do
-		local category = categoryInfo.key
-		Tabs.Anims:Input({
-			Title = categoryInfo.title .. " ID",
-			Type = "Input",
-			Placeholder = "Paste numeric animation ID",
-			Callback = function(value) customPackIds[category] = tostring(value or "") end,
-		})
-	end
-	local customPackSelector = Tabs.Anims:Dropdown({
-		Title = "Saved Custom Packs",
-		Values = (function()
-			local values = {}
-			for packName in pairs(cosmeticState.customPacks) do table.insert(values, packName) end
-			table.sort(values)
-			return values
-		end)(),
-		Callback = function(value) selectedCustomPack = tostring(value or "") end,
-	})
-	Tabs.Anims:Button({
-		Title = "Save Custom Pack",
-		Icon = "save",
-		Callback = function()
-			local packName = customPackName:match("^%s*(.-)%s*$")
-			if packName == "" or #packName > 32 or animationStyles[packName] then
-				if WindUI then WindUI:Notify({ Title = "Invalid pack name", Content = "Enter a unique name (up to 32 characters).", Duration = 3 }) end
-				return
-			end
-			local packData, hasId = {}, false
-			for _, categoryInfo in ipairs(animationCategories) do
-				local id = validAnimationId(customPackIds[categoryInfo.key])
-				if tostring(customPackIds[categoryInfo.key] or ""):match("%S") and not id then
-					if WindUI then WindUI:Notify({ Title = "Invalid animation ID", Content = "Use numbers only for " .. categoryInfo.key .. ".", Duration = 3 }) end
-					return
-				end
-				packData[categoryInfo.key] = id
-				if id then hasId = true end
-			end
-			if not hasId then
-				if WindUI then WindUI:Notify({ Title = "No IDs entered", Content = "Enter at least one animation ID.", Duration = 3 }) end
-				return
-			end
-			cosmeticState.customPacks[packName] = packData
-			if not saveCustomPacks() then
-				if WindUI then WindUI:Notify({ Title = "Save failed", Content = "This executor may not support file saving.", Duration = 3 }) end
-				return
-			end
-			refreshAnimationOptions()
-			local values = {}
-			for name in pairs(cosmeticState.customPacks) do table.insert(values, name) end
-			table.sort(values)
-			pcall(function() customPackSelector:SetValues(values); customPackSelector:Refresh(values) end)
-			selectedCustomPack = packName
-			if WindUI then WindUI:Notify({ Title = "Pack saved", Content = packName .. " saved on this device.", Duration = 3 }) end
-		end,
-	})
-	Tabs.Anims:Button({
-		Title = "Apply Selected Custom Pack",
-		Icon = "play",
-		Callback = function()
-			local pack = cosmeticState.customPacks[selectedCustomPack]
-			if not pack then
-				if WindUI then WindUI:Notify({ Title = "Select a pack", Content = "Choose a saved custom pack first.", Duration = 3 }) end
-				return
-			end
-			for _, categoryInfo in ipairs(animationCategories) do
-				applyLocalAnimation(categoryInfo.key, selectedCustomPack)
-			end
-			if WindUI then WindUI:Notify({ Title = "Custom pack applied", Content = selectedCustomPack, Duration = 3 }) end
-		end,
-	})
-	Tabs.Anims:Button({
-		Title = "Delete Selected Custom Pack",
-		Icon = "trash",
-		Callback = function()
-			if not cosmeticState.customPacks[selectedCustomPack] then return end
-			cosmeticState.customPacks[selectedCustomPack] = nil
-			if saveCustomPacks() then
-				refreshAnimationOptions()
-				local values = {}
-				for name in pairs(cosmeticState.customPacks) do table.insert(values, name) end
-				table.sort(values)
-				pcall(function() customPackSelector:SetValues(values); customPackSelector:Refresh(values) end)
-				selectedCustomPack = ""
-				if WindUI then WindUI:Notify({ Title = "Pack deleted", Content = "Custom pack removed from this device.", Duration = 3 }) end
-			elseif WindUI then
-				WindUI:Notify({ Title = "Delete failed", Content = "Could not update the local pack file.", Duration = 3 })
-			end
-		end,
-	})
 	localPlayer.CharacterAdded:Connect(function()
 		task.wait(1)
 		for _, categoryInfo in ipairs(animationCategories) do
