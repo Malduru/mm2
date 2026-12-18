@@ -2,7 +2,7 @@ task.defer(function()
 	pcall(function()
 		game:GetService("StarterGui"):SetCore("SendNotification", {
 			Title = "MADE By Memetfaki2",
-			Text = "What is next",
+			Text = "zenci pornosu",
 			Icon = "rbxassetid://104576758791550",
 			Duration = 3,
 		})
@@ -1057,11 +1057,6 @@ do
 				Icon = "x",
 				Variant = "Secondary",
 				Callback = function()
-					WindUI:Notify({
-						Title = "Mesaj",
-						Content = "sg la o zaman burdan",
-						Duration = 5,
-					})
 				end,
 			},
 		},
@@ -1071,19 +1066,19 @@ do
 	local color2 = Color3.fromHex
 
 	Window = WindUI:CreateWindow({
-		Title = fn19("Memetfaki2 - Murder Mystery 2", Color3.fromHex("#8B7CFF"), color(115, 220, 255)),
+		Title = fn19("Memetfaki2 - Murder Mystery 2", Color3.fromRGB(255, 64, 96), color(255, 186, 220)),
 		Author = "https://www.tiktok.com/@memetfaki2",
-		Theme = "Lunar Abyss",
-		Size = UDim2.fromOffset(580, 460),
+		Theme = "Rose",
+		Size = UDim2.fromOffset(520, 420),
 		Folder = "Memetfaki_MM2",
-		SideBarWidth = 176,
+		SideBarWidth = 200,
 		Enabled = true,
 		Draggable = true,
 		OnlyMobile = false,
 		ScrollBarEnabled = true,
 		Icon = "89046428655994	",
-		Background = "rbxassetid://99449144777933",
-		BackgroundImageTransparency = 0.28,
+		Background = "rbxassetid://89046428655994",
+		BackgroundImageTransparency = 0.6,
 		User = { Enabled = true, Anonymous = false },
 		OpenButton = {
 			Title = "Basket Baby",
@@ -1092,13 +1087,13 @@ do
 			Enabled = true,
 			Draggable = true,
 			OnlyMobile = false,
-			Color = ColorSequence.new(Color3.fromHex("#6255FF"), Color3.fromHex("#3D8BFF"), color2("#A58BFF")),
+			Color = ColorSequence.new(Color3.fromHex("#ff0000"), Color3.fromHex("#b50000"), color2("#ff2929")),
 		},
 	})
 
 	foxnameMM2Runtime.window = Window
 
-	Window:Tag({ Title = "Release", Icon = "rocket", Color = Color3.fromRGB(139, 124, 255) })
+	Window:Tag({ Title = "Release", Icon = "rocket", Color = Color3.fromRGB(255, 13, 49) })
 	isOwner = false
 
 	local function fn20()
@@ -1126,8 +1121,6 @@ do
 		budgetYield()
 		local compatTab = v13:Tab({ Title = "UNC / sUNC", Icon = "badge-check" })
 		budgetYield()
-		local kromTab = Window:Tab({ Title = "Krom", Icon = "message-circle" })
-		budgetYield()
 		local visualsTab = Window:Tab({ Title = "Visuals", Icon = "eye" })
 		budgetYield()
 		local crosshairTab = Window:Tab({ Title = "Crosshair", Icon = "crosshair" })
@@ -1138,6 +1131,7 @@ do
 		budgetYield()
 		local movementTab = Window:Tab({ Title = "Player", Icon = "user" })
 		budgetYield()
+		local farmTab = Window:Tab({ Title = "Farm", Icon = "coins" })
 		budgetYield()
 		local animsTab = Window:Tab({ Title = "Anims", Icon = "play" })
 		budgetYield()
@@ -1159,11 +1153,11 @@ do
 			Combat = combatTab,
 			Misc = miscTab,
 			Movement = movementTab,
+			Farm = farmTab,
 			Anims = animsTab,
 			Radio = radioTab,
 			Teleports = teleportsTab,
 			Settings = settingsTab,
-			Krom = kromTab,
 		}
 
 		tbl3.ESP = tbl3.Visuals
@@ -1194,90 +1188,6 @@ do
 				WindUI:Notify({ Title = "TikTok", Content = "TikTok link copied to clipboard", Icon = "check", Duration = 2 })
 			else
 				WindUI:Notify({ Title = "TikTok", Content = tiktokUrl, Icon = "link", Duration = 4 })
-			end
-		end,
-	})
-
-
-	Tabs.Krom:Button({
-		Title = "Mesaj Gönder",
-		Icon = "send",
-		Callback = function()
-			local ok, err = pcall(function()
-				local textChatService = game:GetService("TextChatService")
-				local channels = textChatService:FindFirstChild("TextChannels")
-				local channel = channels and (channels:FindFirstChild("RBXGeneral") or channels:FindFirstChildWhichIsA("TextChannel"))
-				if not channel then
-					error("Sohbet kanalı bulunamadı.")
-				end
-				channel:SendAsync("memetfaki2 babamız")
-			end)
-			WindUI:Notify({
-				Title = "Krom",
-				Content = ok and "Mesaj sohbete gönderildi." or ("Gönderilemedi: " .. tostring(err)),
-				Icon = ok and "check" or "alert-circle",
-				Duration = 3,
-			})
-		end,
-	})
-
-	local kromAutoRoleAnnounceEnabled = false
-
-	local function kromSendRoleName(roleName, label)
-		local ok, err = pcall(function()
-			local getter = genv.FOXNAME_GET_ESP_ROLE_PLAYER
-			if type(getter) ~= "function" then
-				error("Role lookup is not ready.")
-			end
-
-			local target = getter(roleName)
-			if not target or not target.Parent then
-				error(label .. " was not found.")
-			end
-
-			local textChatService = game:GetService("TextChatService")
-			local channels = textChatService:FindFirstChild("TextChannels")
-			local channel = channels and (channels:FindFirstChild("RBXGeneral") or channels:FindFirstChildWhichIsA("TextChannel"))
-			if not channel then
-				error("Chat channel was not found.")
-			end
-
-			channel:SendAsync(label .. ": " .. target.Name)
-		end)
-
-		WindUI:Notify({
-			Title = "Krom",
-			Content = ok and (label .. " name sent to chat.") or ("Could not send: " .. tostring(err)),
-			Icon = ok and "check" or "alert-circle",
-			Duration = 3,
-		})
-	end
-
-	Tabs.Krom:Button({
-		Title = "Send Sheriff Name",
-		Icon = "shield",
-		Callback = function()
-			kromSendRoleName("Sheriff", "Sheriff")
-		end,
-	})
-
-	Tabs.Krom:Button({
-		Title = "Send Murderer Name",
-		Icon = "skull",
-		Callback = function()
-			kromSendRoleName("Murderer", "Murderer")
-		end,
-	})
-
-	Tabs.Krom:Toggle({
-		Title = "Auto Round Role Announcement",
-		Desc = "Send the Murderer and Sheriff names once when each round starts.",
-		Flag = "Krom_AutoRoundRoleAnnouncement",
-		Default = false,
-		Callback = function(value)
-			kromAutoRoleAnnounceEnabled = value == true
-			if type(Hub) == "table" then
-				Hub.KromAutoRoleAnnounceEnabled = kromAutoRoleAnnounceEnabled
 			end
 		end,
 	})
@@ -1409,7 +1319,7 @@ do
 end
 
 local tbl2
-tbl2 = { General = Tabs.Misc, Murderer = Tabs.Combat, Sheriff = Tabs.Combat,  }
+tbl2 = { General = Tabs.Misc, Murderer = Tabs.Combat, Sheriff = Tabs.Combat, Farm = Tabs.Farm }
 
 pcall(function()
 	Tabs.ESP:Select()
@@ -1494,10 +1404,9 @@ trackConn = function(arg)
 	return arg
 end
 
+local Hub
+
 Hub = {
-	KromAutoRoleAnnounceEnabled = kromAutoRoleAnnounceEnabled,
-	KromAutoRoleAnnounceGeneration = 0,
-	KromAutoRoleAnnounceSentGeneration = nil,
 	PlayerESP = false,
 	PlayerESPStyle = "Filled",
 	LineESP = false,
@@ -1838,6 +1747,27 @@ Hub.XRayButtonState = {
 	dragging = false,
 }
 
+Hub.WallPhaseButtonState = {
+	enabled = false,
+	size = "Medium",
+	shape = "Square",
+	backgroundColor = Color3.fromRGB(27, 24, 34),
+	outlineColor = Color3.fromRGB(174, 92, 255),
+	textColor = Color3.fromRGB(255, 255, 255),
+	position = UDim2.new(0.84, 0, 0.26, 0),
+	draggable = false,
+	gui = nil,
+	button = nil,
+	beginConn = nil,
+	inputConn = nil,
+	globalConn = nil,
+	endConn = nil,
+	input = nil,
+	start = nil,
+	startPos = nil,
+	dragging = false,
+}
+
 Hub.FlyButtonState = {
 	enabled = false,
 	size = "Medium",
@@ -1936,6 +1866,7 @@ Hub.TouchButtons = {
 		Aimlock = "target",
 		["Get Gun"] = "hand",
 		["Bomb Jump"] = "bomb",
+		["Wall Glitch"] = "brick-wall",
 		["Throw Knife"] = "slice",
 		Shoot = "crosshair",
 		["Auto Shoot"] = "crosshair",
@@ -1948,6 +1879,7 @@ Hub.TouchButtons = {
 		Aimlock = "aimlock.png",
 		["Get Gun"] = "get-gun.png",
 		["Bomb Jump"] = "bomb-jump.png",
+		["Wall Glitch"] = "wall-glitch.png",
 		["Throw Knife"] = "throw-knife.png",
 		Shoot = "shoot.png",
 		["Auto Shoot"] = "shoot.png",
@@ -2958,7 +2890,7 @@ Hub.CoinFarm.DisableUnder = function()
 		if prevRoot and prevRoot.Parent then
 			prevRoot.AssemblyLinearVelocity = Vector3.zero
 			prevRoot.AssemblyAngularVelocity = Vector3.zero
-			-- Preserve the character's current rotation when CoinFarm cleanup runs.
+			prevRoot.CFrame = CFrame.new(prevRoot.Position)
 		end
 	end
 
@@ -3155,8 +3087,44 @@ Hub.CoinFarm.GetSafeHoverCFrame = function(map)
 end
 
 Hub.CoinFarm.MaintainPreCoinHover = function(phaseText)
-	-- Coin farming no longer moves the character to a hover position.
-	return false
+	if not Hub.CoinFarm.enabled or not Hub.RoundState.active or Hub.CoinFarm.lobbyFarmEnabled or Hub.FlingActive or Hub.CoinFarm.sheriffFlingRunning or Hub.CoinFarm.bagFull then
+		return false
+	end
+	if not Hub.CoinFarm.IsLocalPlayerInRound() then
+		return false
+	end
+	local character = localPlayer and localPlayer.Character
+	local hum = character and character:FindFirstChildOfClass("Humanoid")
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not character or not hum or hum.Health <= 0 or not hrp then
+		return false
+	end
+	local map = Hub.CoinFarm.indexedMap or Hub.RoundState.currentMapInstance or Hub.CoinFarm.ResolveMap()
+	if not map then
+		return false
+	end
+	local hoverCF, isUnder = Hub.CoinFarm.GetSafeHoverCFrame(map)
+	if not hoverCF then
+		return false
+	end
+
+	Hub.CoinFarm.CancelTween()
+	if isUnder then
+		Hub.CoinFarm.EnableUnder(character, true, true)
+	else
+		Hub.CoinFarm.EnforceTravelNoclip(character, hoverCF)
+	end
+
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+	Hub.CoinFarm.preCoinHoverActive = true
+	if (hrp.Position - hoverCF.Position).Magnitude > 2.5 or (isUnder and hrp.CFrame.UpVector.Y > 0.5) then
+		hrp.CFrame = hoverCF
+	end
+	if phaseText then
+		Hub.CoinFarm.SetPhase(phaseText)
+	end
+	return true
 end
 
 Hub.GetLobbyCFrame = function()
@@ -3771,8 +3739,62 @@ Hub.CoinFarm.IsCoinAvailable = function(arg)
 end
 
 Hub.CoinFarm.IndexMap = function()
-	-- Coin discovery/indexing is disabled.
-	return false
+	local v8 = Hub.CoinFarm.ResolveMap()
+	local cachedContainer = Hub.CoinFarm.indexedCoinContainer
+	if v8 and Hub.CoinFarm.indexedMap == v8 and (not cachedContainer or cachedContainer.Parent ~= nil) and next(Hub.CoinFarm.coins) ~= nil then
+		return true
+	end
+	local now = os.clock()
+	if now - Hub.CoinFarm.lastIndexAttemptAt < 0.75 then
+		return false
+	end
+	Hub.CoinFarm.lastIndexAttemptAt = now
+	local v9 = v8 or Hub.CoinFarm.ResolveMap()
+	if not v9 then
+		return false
+	end
+	Hub.CoinFarm.DisconnectMap()
+	Hub.CoinFarm.indexedMap = v9
+	local coinContainer = v9:FindFirstChild("CoinContainer") or v9:FindFirstChild("CandyContainer") or v9:FindFirstChild("CoinContainer", true) or v9:FindFirstChild("CandyContainer", true)
+	local flag7
+
+	if coinContainer then
+		flag7 = not (coinContainer:IsA("Model") or coinContainer:IsA("Folder"))
+	else
+		flag7 = coinContainer
+	end
+
+	if flag7 then
+		coinContainer = nil
+	end
+
+	v9 = coinContainer or v9
+	Hub.CoinFarm.indexedCoinContainer = coinContainer
+
+	for _, descendant in ipairs(v9:GetDescendants()) do
+		Hub.CoinFarm.TrackCoin(descendant)
+	end
+
+	Hub.CoinFarm.mapAddedConnection = v9.DescendantAdded:Connect(Hub.CoinFarm.TrackCoin)
+
+	Hub.CoinFarm.mapRemovingConnection = v9.DescendantRemoving:Connect(function(descendant)
+		Hub.CoinFarm.coins[descendant] = nil
+		Hub.CoinFarm.retryUntil[descendant] = nil
+		Hub.CoinFarm.contactAttempts[descendant] = nil
+		Hub.CoinFarm.coinVisualParts[descendant] = nil
+
+		if Hub.CoinFarm.currentCoin == descendant then
+			Hub.CoinFarm.currentCoin = nil
+		end
+
+		if Hub.CoinFarm.escapeCoin == descendant then
+			Hub.CoinFarm.escapeCoin = nil
+			Hub.CoinFarm.escapeUnderActive = false
+		end
+	end)
+
+	Hub.CoinFarm.OptimizeIndexedCoins()
+	return true
 end
 
 Hub.CoinFarm.GetMurdererPositions = function()
@@ -3939,8 +3961,111 @@ Hub.CoinFarm.selectCoinCandidate = function(coins, playerUserId, k)
 end
 
 Hub.CoinFarm.GetNearestCoin = function(arg, k, playerUserId)
-	-- Automatic coin location scanning/selection is disabled.
-	return nil
+	if not arg then
+		return nil
+	end
+	local argPos = (typeof(arg) == "Vector3" and arg) or (arg.Position)
+	if not argPos then
+		return nil
+	end
+
+	local now = os.clock()
+	local candidates = {}
+
+	for coin in pairs(Hub.CoinFarm.coins) do
+		if not coin.Parent then
+			Hub.CoinFarm.coins[coin] = nil
+			Hub.CoinFarm.retryUntil[coin] = nil
+			Hub.CoinFarm.contactAttempts[coin] = nil
+		else
+			local available = Hub.CoinFarm.IsCoinAvailable(coin)
+			if available then
+				available = (Hub.CoinFarm.retryUntil[coin] or 0) <= now
+			end
+
+			if available then
+				local dist = (coin.Position - argPos).Magnitude
+				table.insert(candidates, { coin = coin, dist = dist })
+			end
+		end
+	end
+
+	if #candidates == 0 then
+		return nil
+	end
+
+	if Hub.AvoidMurderer and Hub.AvoidMurderer.enabled then
+		local murdRoot = Hub.CoinFarm.GetMurdererRoot(argPos)
+		if murdRoot then
+			local safeFloor = math.max(tonumber(Hub.AvoidMurderer.distance) or 35, 16) + 4
+			local safeCandidates = {}
+			for _, cand in ipairs(candidates) do
+				if (cand.coin.Position - murdRoot.Position).Magnitude > safeFloor then
+					table.insert(safeCandidates, cand)
+				end
+			end
+			if #safeCandidates > 0 then
+				candidates = safeCandidates
+			elseif os.clock() < (Hub.CoinFarm.evasionGraceUntil or 0) then
+				return nil
+			end
+		end
+	end
+
+	if #candidates == 1 then
+		return candidates[1].coin
+	end
+
+	table.sort(candidates, function(a, b)
+		if a.dist == b.dist then
+			local aPos = a.coin.Position
+			local bPos = b.coin.Position
+			if aPos.X ~= bPos.X then
+				return aPos.X < bPos.X
+			elseif aPos.Z ~= bPos.Z then
+				return aPos.Z < bPos.Z
+			else
+				return tostring(a.coin) < tostring(b.coin)
+			end
+		end
+		return a.dist < b.dist
+	end)
+
+	if Hub.CoinFarm.targetingMethod == "Simple method" then
+		local poolSize = math.min(#candidates, k or Hub.CoinFarm.candidatePoolSize or 3)
+		local maxDelta = Hub.CoinFarm.candidateMaxDistanceDelta
+		if maxDelta and maxDelta > 0 and poolSize > 1 then
+			local minDist = candidates[1].dist
+			local filteredSize = 1
+			for i = 2, poolSize do
+				if (candidates[i].dist - minDist) <= maxDelta then
+					filteredSize = i
+				else
+					break
+				end
+			end
+			poolSize = filteredSize
+		end
+
+		local topCoins = table.create(poolSize)
+		for i = 1, poolSize do
+			topCoins[i] = candidates[i].coin
+		end
+
+		return Hub.CoinFarm.selectCoinCandidate(topCoins, playerUserId, poolSize)
+	end
+
+	local competitors = Hub.CoinFarm.GetCompetitorPlayers()
+	local murdererPositions = Hub.CoinFarm.GetMurdererPositions()
+	local mySpeed = Hub.CoinFarm.speed or 28
+
+	for _, cand in ipairs(candidates) do
+		if not Hub.CoinFarm.IsCoinContested(cand.coin.Position, cand.dist, competitors, murdererPositions, mySpeed) then
+			return cand.coin
+		end
+	end
+
+	return candidates[1].coin
 end
 
 Hub.CoinFarm.MarkCurrentCollected = function()
@@ -4182,7 +4307,7 @@ local function findClearShotCF(char, murdRoot)
 	local extraIgnore = { char, murdRoot.Parent }
 	for _, off in ipairs(END_ROUND_CLEAR_OFFSETS) do
 		local candPos = murdRoot.Position + off
-		local candCF = CFrame.new(candPos)
+		local candCF = CFrame.lookAt(candPos, murdRoot.Position)
 		local candHead = candCF:PointToWorldSpace(Vector3.new(0, 1.5, 0))
 		local candMuzzle = candCF:PointToWorldSpace(Vector3.new(1.4, 1.25, -3.45))
 		if raycastClear(murdRoot.Position, candPos - murdRoot.Position, extraIgnore)
@@ -4291,6 +4416,10 @@ local function tryEndRoundShoot(endRoundGeneration, shootState, attemptIdx)
 			if not Hub.RoundState.active or not Hub.CoinFarm.enabled or Hub.CoinFarm.endRoundGeneration ~= endRoundGeneration then
 				toSafezone(prevCF)
 				return false
+			end
+			local freshMurd = Hub.CoinFarm.GetMurdererRoot(hrp.Position)
+			if freshMurd and (freshMurd.Position - hrp.Position).Magnitude > 0.5 then
+				hrp.CFrame = CFrame.lookAt(hrp.Position, freshMurd.Position)
 			end
 		else
 			shootOpts.mode = "Behind Walls"
@@ -4761,8 +4890,7 @@ Hub.CoinFarm.TeleportToMapSpawn = function(arg)
 	local n2 = v8.Size.Y * 0.5 + character_.Size.Y * 0.5 + 0.15
 	character_.AssemblyLinearVelocity = Vector3.zero
 	character_.AssemblyAngularVelocity = Vector3.zero
-	local rotation = character_.CFrame.Rotation
-	character_.CFrame = CFrame.new(v8.Position + Vector3.new(0, n2, 0)) * rotation
+	character_.CFrame = v8.CFrame + Vector3.new(0, n2, 0)
 	return true
 end
 
@@ -4844,7 +4972,7 @@ Hub.CoinFarm.LeaveUnderSafely = function(arg, arg2)
 	if flag8 and humanoidRootPart and humanoidRootPart.Parent then
 		humanoidRootPart.AssemblyLinearVelocity = Vector3.zero
 		humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
-		-- Keep the current character rotation after safely leaving the under-map position.
+		humanoidRootPart.CFrame = CFrame.new(humanoidRootPart.Position)
 
 		pcall(function()
 			humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
@@ -5048,13 +5176,258 @@ Hub.CoinFarm.IsTravelValid = function(arg, arg2, arg3, arg4)
 end
 
 Hub.CoinFarm.PrecalculateNextCoin = function(fromPartOrPos, excludeCoin)
-	-- Do not scan ahead for another coin.
-	return nil
+	if not fromPartOrPos then
+		return nil
+	end
+	local pos = typeof(fromPartOrPos) == "Vector3" and fromPartOrPos or (fromPartOrPos.Position or nil)
+	if not pos then
+		return nil
+	end
+	local now = os.clock()
+	local candidates = {}
+
+	for k in pairs(Hub.CoinFarm.coins) do
+		if k.Parent and k ~= excludeCoin and Hub.CoinFarm.IsCoinAvailable(k) then
+			if (Hub.CoinFarm.retryUntil[k] or 0) <= now then
+				local dist = (k.Position - pos).Magnitude
+				table.insert(candidates, { coin = k, dist = dist })
+			end
+		end
+	end
+
+	if #candidates == 0 then
+		return nil
+	end
+
+	if Hub.AvoidMurderer and Hub.AvoidMurderer.enabled then
+		local murdRoot = Hub.CoinFarm.GetMurdererRoot(pos)
+		if murdRoot then
+			local safeFloor = math.max(tonumber(Hub.AvoidMurderer.distance) or 35, 16) + 4
+			local safeCandidates = {}
+			for _, cand in ipairs(candidates) do
+				if (cand.coin.Position - murdRoot.Position).Magnitude > safeFloor then
+					table.insert(safeCandidates, cand)
+				end
+			end
+			if #safeCandidates > 0 then
+				candidates = safeCandidates
+			elseif os.clock() < (Hub.CoinFarm.evasionGraceUntil or 0) then
+				return nil
+			end
+		end
+	end
+
+	if #candidates == 1 then
+		return candidates[1].coin
+	end
+
+	table.sort(candidates, function(a, b)
+		if a.dist == b.dist then
+			local aPos = a.coin.Position
+			local bPos = b.coin.Position
+			if aPos.X ~= bPos.X then
+				return aPos.X < bPos.X
+			elseif aPos.Z ~= bPos.Z then
+				return aPos.Z < bPos.Z
+			else
+				return tostring(a.coin) < tostring(b.coin)
+			end
+		end
+		return a.dist < b.dist
+	end)
+
+	if Hub.CoinFarm.targetingMethod == "Simple method" then
+		local poolSize = math.min(#candidates, Hub.CoinFarm.candidatePoolSize or 3)
+		local topCoins = table.create(poolSize)
+		for i = 1, poolSize do
+			topCoins[i] = candidates[i].coin
+		end
+		return Hub.CoinFarm.selectCoinCandidate(topCoins, localPlayer and localPlayer.UserId, poolSize)
+	end
+
+	local competitors = Hub.CoinFarm.GetCompetitorPlayers()
+	local murdererPositions = Hub.CoinFarm.GetMurdererPositions()
+	local mySpeed = Hub.CoinFarm.speed or 28
+
+	local char = localPlayer and localPlayer.Character
+	local myRoot = char and char:FindFirstChild("HumanoidRootPart")
+	local distToCurrent = (myRoot and (myRoot.Position - pos).Magnitude) or 0
+
+	for _, cand in ipairs(candidates) do
+		local totalDist = cand.dist + distToCurrent
+		if not Hub.CoinFarm.IsCoinContested(cand.coin.Position, totalDist, competitors, murdererPositions, mySpeed) then
+			return cand.coin
+		end
+	end
+
+	return candidates[1].coin
 end
 
 Hub.CoinFarm.MoveToCoin = function(arg, arg2, arg3)
-	-- Automatic movement/flying to coin positions is disabled.
-	return false
+	local mode = Hub.CoinFarm.mode
+	local position = Hub.CoinFarm.position
+	local movementMode = Hub.CoinFarm.movementMode or "Stop and Go"
+	local isContinuous = movementMode == "Continuous"
+	local escapeUnderActive = Hub.CoinFarm.escapeCoin == arg3
+	local str = escapeUnderActive and "Under" or position
+	Hub.CoinFarm.escapeUnderActive = escapeUnderActive
+	local position2 = arg2.Position
+	local v8 = Hub.CoinFarm.GetTargetPosition(arg, arg2, arg3, str)
+	local magnitude = (v8 - position2).Magnitude
+	local speed = Hub.CoinFarm.speed or 28
+	local n2 = math.max(magnitude / math.max(1, speed), 0.01)
+
+	if isContinuous and not Hub.CoinFarm.nextCoin then
+		Hub.CoinFarm.nextCoin = Hub.CoinFarm.PrecalculateNextCoin(arg3, arg3)
+	end
+
+	local hum = arg and arg:FindFirstChildOfClass("Humanoid")
+
+	local function finishTravel(ok, timedOut)
+		if arg2 and arg2.Parent then
+			arg2.AssemblyLinearVelocity = Vector3.zero
+			arg2.AssemblyAngularVelocity = Vector3.zero
+		end
+		if str == "Under" then
+			Hub.CoinFarm.ReleaseTravelNoclip(false)
+			Hub.CoinFarm.EnableUnder(arg, ok, escapeUnderActive)
+		elseif ok then
+			Hub.CoinFarm.EnforceTravelNoclip(arg, Hub.CoinFarm.GetTravelCFrame(v8, false))
+		else
+			Hub.CoinFarm._travelHoldCFrame = nil
+			if timedOut and arg3 then
+				Hub.CoinFarm.retryUntil[arg3] = os.clock() + 3.0
+			end
+			if not Hub.CoinFarm.enabled or not Hub.RoundState.active or not arg or not arg.Parent or (hum and hum.Health <= 0) then
+				Hub.CoinFarm.ReleaseTravelNoclip(true)
+			end
+			if mode ~= "Tween" then
+				Hub.CoinFarm.DisableUnder()
+			end
+		end
+		return ok
+	end
+
+	if str == "Under" or mode == "Tween" then
+		Hub.CoinFarm.EnableUnder(arg, false, escapeUnderActive)
+	else
+		Hub.CoinFarm.EnforceTravelNoclip(arg, arg2 and arg2.CFrame)
+	end
+
+	if mode == "Tween" then
+		Hub.CoinFarm.CancelTween()
+		local targetCF = Hub.CoinFarm.GetTravelCFrame(v8, str == "Under")
+		local tween = TweenService:Create(arg2, TweenInfo.new(n2, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { CFrame = targetCF })
+		Hub.CoinFarm.activeTween = tween
+		tween:Play()
+
+		while tween.PlaybackState == Enum.PlaybackState.Playing do
+			if not Hub.CoinFarm.IsTravelValid(arg2, arg3, mode, position) or Hub.CoinFarm.bagFull then
+				tween:Cancel()
+				break
+			else
+				local v9 = Hub.CoinFarm.GetNearbyMurderer(arg2)
+
+				if v9 and Hub.CoinFarm.EscapeMurderer(arg2, v9) then
+					tween:Cancel()
+					Hub.CoinFarm.nextCoin = nil
+					break
+				else
+					if str == "Under" or mode == "Tween" then
+						Hub.CoinFarm.EnableUnder(arg, false, escapeUnderActive)
+					end
+
+					if Hub.CoinFarm.movementMode == "Continuous" then
+						local dist = (v8 - arg2.Position).Magnitude
+						if dist <= 4.0 then
+							Hub.CoinFarm.TouchCoin(arg, arg2, arg3, true)
+							Hub.CoinFarm.retryUntil[arg3] = os.clock() + 2.0
+							tween:Cancel()
+							if str == "Under" then
+								Hub.CoinFarm.EnableUnder(arg, true, escapeUnderActive)
+							end
+							return true
+						end
+					end
+
+					RunService.Heartbeat:Wait()
+				end
+			end
+		end
+
+		local flag7 = tween.PlaybackState == Enum.PlaybackState.Completed
+
+		if Hub.CoinFarm.activeTween == tween then
+			Hub.CoinFarm.activeTween = nil
+		end
+
+		pcall(function()
+			tween:Destroy()
+		end)
+
+		if flag7 and str == "Under" then
+			Hub.CoinFarm.EnableUnder(arg, true, escapeUnderActive)
+		end
+
+		return flag7
+	end
+
+	local now = os.clock()
+	local v9 = now
+
+	local curPos = arg2.Position
+	local maxDeadline = now + math.max(n2, 0.25) + 3.0
+	while Hub.CoinFarm.IsTravelValid(arg2, arg3, mode, position) and not Hub.CoinFarm.bagFull do
+		local now2 = os.clock()
+		if now2 > maxDeadline then
+			return finishTravel(false, true)
+		end
+
+		if str == "Under" then
+			Hub.CoinFarm.EnableUnder(arg, false, escapeUnderActive)
+		else
+			Hub.CoinFarm.EnforceTravelNoclip(arg)
+		end
+
+		local v10 = Hub.CoinFarm.GetNearbyMurderer(arg2)
+		if v10 and Hub.CoinFarm.EscapeMurderer(arg2, v10) then
+			Hub.CoinFarm.nextCoin = nil
+			return finishTravel(false)
+		end
+		if (arg2.Position - curPos).Magnitude > 4 then
+			curPos = arg2.Position
+		end
+		arg2.AssemblyLinearVelocity = Vector3.zero
+		arg2.AssemblyAngularVelocity = Vector3.zero
+		local dt = math.clamp(now2 - v9, 1 / 240, 1 / 30)
+		local maxStep = speed * dt
+		local toTarget = v8 - curPos
+		local rem = toTarget.Magnitude
+		local arrived = rem <= maxStep
+		curPos = arrived and v8 or (curPos + toTarget.Unit * maxStep)
+
+		local stepCF = Hub.CoinFarm.GetTravelCFrame(curPos, str == "Under")
+		if str ~= "Under" then
+			Hub.CoinFarm._travelHoldCFrame = stepCF
+		end
+		arg2.CFrame = stepCF
+		arg2.AssemblyLinearVelocity = Vector3.zero
+		arg2.AssemblyAngularVelocity = Vector3.zero
+
+		if Hub.CoinFarm.movementMode == "Continuous" and (v8 - arg2.Position).Magnitude <= 4.0 then
+			Hub.CoinFarm.TouchCoin(arg, arg2, arg3, true)
+			Hub.CoinFarm.retryUntil[arg3] = os.clock() + 2.0
+			return finishTravel(true)
+		end
+
+		if arrived then
+			return finishTravel(true)
+		end
+
+		RunService.Heartbeat:Wait()
+		v9 = now2
+	end
+	return finishTravel(false)
 end
 
 Hub.CoinFarm.LobbyFarmCycle = function(self)
@@ -7725,6 +8098,7 @@ Hub.TouchButtons.ForEachStyledButton = function(arg)
 		Hub.GetGunButtonState,
 		Hub.BombJumpButtonState,
 		Hub.ThrowKnifeButtonState,
+		Hub.WallPhaseButtonState,
 		Hub.FlyButtonState,
 		Hub.NoclipButtonState,
 	}) do
@@ -9914,66 +10288,6 @@ do
 		return "Innocent"
 	end
 
-
-	-- Share fn29 through the executor environment so the earlier Krom
-	-- callbacks can call the exact same lookup as the working Fling buttons.
-	genv.FOXNAME_GET_ESP_ROLE_PLAYER = function(roleName)
-		if roleName ~= "Murderer" and roleName ~= "Sheriff" then
-			return nil
-		end
-		if fn28(localPlayer) == roleName and localPlayer.Character then
-			return localPlayer
-		end
-		return fn29(roleName)
-	end
-
-	Hub.KromSendRoundRoleAnnouncement = function()
-		if not Hub.KromAutoRoleAnnounceEnabled then
-			return
-		end
-
-		Hub.KromAutoRoleAnnounceGeneration += 1
-		local generation = Hub.KromAutoRoleAnnounceGeneration
-
-		task.spawn(function()
-			for attempt = 1, 40 do
-				if not Hub.KromAutoRoleAnnounceEnabled
-					or generation ~= Hub.KromAutoRoleAnnounceGeneration
-					then
-					return
-				end
-
-				local getter = genv.FOXNAME_GET_ESP_ROLE_PLAYER
-				local murderer = type(getter) == "function" and getter("Murderer") or nil
-				local sheriff = type(getter) == "function" and getter("Sheriff") or nil
-
-				if murderer and murderer.Parent and sheriff and sheriff.Parent then
-					if Hub.KromAutoRoleAnnounceSentGeneration == generation then
-						return
-					end
-
-					local textChatService = game:GetService("TextChatService")
-					local channels = textChatService:FindFirstChild("TextChannels")
-					local channel = channels and (channels:FindFirstChild("RBXGeneral") or channels:FindFirstChildWhichIsA("TextChannel"))
-					if not channel then
-						return
-					end
-
-					local message = "Murderer: " .. murderer.Name .. " | Sheriff: " .. sheriff.Name
-					local ok = pcall(function()
-						channel:SendAsync(message)
-					end)
-					if ok then
-						Hub.KromAutoRoleAnnounceSentGeneration = generation
-					end
-					return
-				end
-
-				task.wait(0.5)
-			end
-		end)
-	end
-
 	Hub.CoinFarm.flingMurderer = function()
 		local v9 = fn30()
 		if not v9 or v9 == localPlayer then
@@ -10256,7 +10570,6 @@ do
 				else
 					Hub.RoundState.active = false
 					Hub.RoundState.coinsReady = false
-					Hub.KromAutoRoleAnnounceTimerTriggered = false
 				end
 				Hub.CoinFarm.OnPlayerDataChanged()
 				Hub.CoinFarm.RefreshStats()
@@ -10281,7 +10594,6 @@ do
 				Hub.RoundState.active = true
 				Hub.RoundState.coinsReady = false
 				Hub.RoundState.startedAt = os.clock()
-				Hub.KromAutoRoleAnnounceTimerTriggered = false
 				Hub.CoinFarm.OnRoundStarted()
 				task.defer(updateRoundTimer)
 			end))
@@ -10293,12 +10605,6 @@ do
 			trackConn(coinsStarted.OnClientEvent:Connect(function(arg)
 				Hub.RoundState.coinsReady = Hub.RoundState.active and type(arg) == "table" and (arg.Coin ~= nil or arg.Candy ~= nil)
 				Hub.CoinFarm.OnCoinsStarted(arg)
-				if Hub.RoundState.active and Hub.KromAutoRoleAnnounceEnabled
-					and Hub.KromAutoRoleAnnounceTimerTriggered ~= true
-					and type(Hub.KromSendRoundRoleAnnouncement) == "function" then
-					Hub.KromAutoRoleAnnounceTimerTriggered = true
-					Hub.KromSendRoundRoleAnnouncement()
-				end
 			end))
 		end
 
@@ -13048,6 +13354,7 @@ Hub.TouchButtons.PositionQuickMenuActions = function(arg)
 		BombJump = Vector2.new(132 * n2, 48),
 		XRay = Vector2.new(82 * n2, 108),
 		Aimlock = Vector2.new(16 * n2, 138),
+		WallPhase = Vector2.new(-52 * n2, 124),
 	}
 
 	for k, action in pairs(quickMenuState.actions) do
@@ -13228,7 +13535,17 @@ Hub.TouchButtons.ToggleQuickMenu = function(arg)
 				Hub.TouchButtons.SetAimEnabled(not Hub.AimEnabled, true)
 			end,
 		},
+		{
+			"WallPhase",
+			"Wall Glitch",
+			function()
+				local wallPhaseAssist = Hub.WallPhaseAssist
 
+				if wallPhaseAssist and type(wallPhaseAssist.Run) == "function" then
+					wallPhaseAssist.Run()
+				end
+			end,
+		},
 	}) do
 		local textButton2 = Instance.new("TextButton")
 		textButton2.Name = v9[1] .. "QuickAction"
@@ -13501,6 +13818,7 @@ local function fn37()
 	local tbl7 = {
 		{ name = "Fake Dead 1", id = 132384701706046 },
 		{ name = "Fake Dead 2", id = 89258194846699 },
+		{ name = "Wall Phase (GLITCH)", id = 79017619155911 },
 	}
 
 	local tbl8 = {}
@@ -13746,6 +14064,257 @@ local function fn37()
 		return v18
 	end
 
+	Hub.TouchButtons.ToggleWallPhaseButton = function(arg)
+		local wallPhaseButtonState = Hub.WallPhaseButtonState
+		wallPhaseButtonState.enabled = arg and true or false
+
+		if wallPhaseButtonState.enabled then
+			Hub.TouchButtons.Create(wallPhaseButtonState, "Foxname_MM2_WallPhaseButton", "WallPhaseButton", "Wall Glitch", function()
+				return false
+			end, function()
+				local wallPhaseAssist = Hub.WallPhaseAssist
+
+				if wallPhaseAssist and type(wallPhaseAssist.Run) == "function" then
+					wallPhaseAssist.Run()
+				end
+			end, true)
+		else
+			Hub.TouchButtons.Destroy(wallPhaseButtonState)
+		end
+	end
+
+	Hub.WallPhaseAssist = { busy = false, emoteName = "Wall Phase (GLITCH)", maxWallDistance = 3 }
+
+	Hub.WallPhaseAssist.Run = function()
+		local wallPhaseAssist = Hub.WallPhaseAssist
+		if wallPhaseAssist.busy or not foxnameMM2Runtime.alive then
+			return false
+		end
+		wallPhaseAssist.busy = true
+		local character_ = localPlayer.Character
+		local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
+		local humanoidRootPart = character_ and character_:FindFirstChild("HumanoidRootPart")
+		local currentCamera2 = workspace.CurrentCamera
+
+		if not character_ or not humanoid or humanoid.Health <= 0 or not humanoidRootPart or not currentCamera2 then
+			wallPhaseAssist.busy = false
+
+			WindUI:Notify({
+				Title = "Wall Glitch",
+				Content = "Character or camera is not ready.",
+				Icon = "x",
+				Duration = 2,
+			})
+
+			return false
+		end
+
+		local vector = Vector3.new(currentCamera2.CFrame.LookVector.X, 0, currentCamera2.CFrame.LookVector.Z)
+
+		if vector.Magnitude < 0.01 then
+			vector = Vector3.new(humanoidRootPart.CFrame.LookVector.X, 0, humanoidRootPart.CFrame.LookVector.Z)
+		end
+
+		local unit = vector.Unit
+		local vector2 = Vector3.new(humanoidRootPart.CFrame.LookVector.X, 0, humanoidRootPart.CFrame.LookVector.Z)
+		local unit2 = vector2.Magnitude > 0.01 and vector2.Unit or unit
+		local tbl16 = {}
+		local v16 = unit:Cross(Vector3.new(0, 1, 0))
+		local n3 = -unit:Cross(Vector3.new(0, 1, 0))
+		tbl16[1] = -unit
+		tbl16[2] = -unit2
+		tbl16[3] = unit
+		tbl16[4] = unit2
+		tbl16[5] = v16
+		tbl16[6] = n3
+		local raycastParams = RaycastParams.new()
+		raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+		raycastParams.FilterDescendantsInstances = { character_ }
+		raycastParams.IgnoreWater = true
+		local hit = nil
+
+		for _, v17 in ipairs(tbl16) do
+			hit = workspace:Raycast(humanoidRootPart.Position, v17.Unit * wallPhaseAssist.maxWallDistance, raycastParams)
+			if not (hit and hit.Instance and hit.Instance:IsA("BasePart") and hit.Instance.CanCollide and math.abs(hit.Normal.Y) < 0.45) then
+				hit = nil
+				continue
+			end
+			break
+		end
+
+		if not hit then
+			wallPhaseAssist.busy = false
+
+			WindUI:Notify({
+				Title = "Wall Glitch",
+				Content = "No wall found nearby. Stand within 3 studs.",
+				Icon = "scan-search",
+				Duration = 3,
+			})
+
+			return false
+		end
+
+		local n4 = humanoidRootPart.Position + Vector3.new(0, 1.5, 0)
+		local n5 = currentCamera2.CFrame.Position - n4
+
+		if Vector3.new(n5.X, 0, n5.Z).Magnitude < 0.5 then
+			n5 = Vector3.new(0, 2, 8)
+		end
+
+		local vector3 = Vector3.new(-n5.X, n5.Y, -n5.Z)
+		local cameraType = currentCamera2.CameraType
+		currentCamera2.CameraType = Enum.CameraType.Scriptable
+		currentCamera2.CFrame = CFrame.lookAt(n4 + vector3, n4, Vector3.new(0, 1, 0))
+		RunService.RenderStepped:Wait()
+
+		local ok, result, result2 = pcall(function()
+			return humanoid:PlayEmoteAndGetAnimTrackById(79017619155911)
+		end)
+
+		local isAnimationTrack = typeof(result) == "Instance" and result:IsA("AnimationTrack") and result
+		local isAnimationTrack2
+
+		if isAnimationTrack then
+			isAnimationTrack2 = isAnimationTrack
+		else
+			isAnimationTrack2 = result == true and typeof(result2) == "Instance" and result2:IsA("AnimationTrack") and result2 or nil
+		end
+
+		local flag9
+
+		if ok then
+			flag9 = result == true or isAnimationTrack2 ~= nil
+		else
+			flag9 = ok
+		end
+
+		if not flag9 then
+			currentCamera2.CameraType = cameraType
+			wallPhaseAssist.busy = false
+
+			WindUI:Notify({
+				Title = "Wall Glitch",
+				Content = "The emote failed to start. Do not move or respawn and try again.",
+				Icon = "x",
+				Duration = 3,
+			})
+
+			return false
+		end
+
+		if isAnimationTrack2 then
+			v9 = isAnimationTrack2
+
+			pcall(function()
+				isAnimationTrack2:AdjustSpeed(n2)
+			end)
+		end
+
+		task.wait(0.5)
+		currentCamera2.CameraType = cameraType
+		RunService.RenderStepped:Wait()
+		local flag10 = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+		local ok2, result3 = pcall(game.GetService, game, "VirtualInputManager")
+
+		if not ok2 then
+			result3 = nil
+		end
+
+		local ok3
+
+		if flag10 then
+			local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+			local v17 = nil
+
+			if playerGui then
+				for _, descendant in ipairs(playerGui:GetDescendants()) do
+					if descendant:IsA("GuiButton") then
+						local v18 = string.lower(tostring(descendant.Name) .. " " .. tostring(descendant:IsA("TextButton") and descendant.Text or "") .. " " .. tostring(descendant:GetAttribute("Action") or ""))
+						if v18:find("shiftlock", 1, true) or v18:find("shift lock", 1, true) or v18:find("mouselock", 1, true) or v18:find("mouse lock", 1, true) then
+							v17 = descendant
+							break
+						end
+					end
+				end
+			end
+
+			if v17 and type(firesignal) == "function" then
+				ok3 = pcall(function()
+					firesignal(v17.Activated)
+				end)
+			else
+				local v18 = v17 and result3
+				ok3 = false
+
+				if v18 then
+					local n6 = v17.AbsolutePosition + v17.AbsoluteSize / 2
+
+					ok3 = pcall(function()
+						result3:SendMouseButtonEvent(n6.X, n6.Y, 0, true, game, 0)
+						RunService.RenderStepped:Wait()
+						result3:SendMouseButtonEvent(n6.X, n6.Y, 0, false, game, 0)
+					end)
+				end
+			end
+		else
+			ok3 = false
+
+			if result3 then
+				ok3 = pcall(function()
+					result3:SendKeyEvent(true, Enum.KeyCode.LeftShift, false, game)
+					RunService.RenderStepped:Wait()
+					result3:SendKeyEvent(false, Enum.KeyCode.LeftShift, false, game)
+				end)
+			end
+		end
+
+		if ok3 then
+			RunService.RenderStepped:Wait()
+
+			pcall(function()
+				local cameraRelative = Enum.RotationType.CameraRelative
+				UserSettings():GetService("UserGameSettings").RotationType = cameraRelative
+			end)
+
+			pcall(function()
+				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+			end)
+		end
+
+		local flag11
+
+		if not ok3 then
+			local lookVector = currentCamera2.CFrame.LookVector
+			local vector4 = Vector3.new(lookVector.X, 0, lookVector.Z)
+
+			if vector4.Magnitude > 0.01 then
+				humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
+				humanoidRootPart.CFrame = CFrame.lookAt(humanoidRootPart.Position, humanoidRootPart.Position + vector4.Unit, Vector3.new(0, 1, 0))
+				flag11 = true
+			else
+				flag11 = ok3
+			end
+		else
+			flag11 = ok3
+		end
+
+		wallPhaseAssist.busy = false
+
+		if not flag11 then
+			WindUI:Notify({
+				Title = "Wall Glitch",
+				Content = "Emote started, but Shift Lock or character rotation failed.",
+				Icon = "triangle-alert",
+				Duration = 3,
+			})
+
+			return false
+		end
+
+		WindUI:Notify({ Title = "Wall Glitch", Content = "Success!", Icon = "door-open", Duration = 3 })
+		return true
+	end
 
 	local function fn45()
 		local character_ = localPlayer.Character
@@ -14519,6 +15088,9 @@ local function fn37()
 		flag7 = false
 		flag8 = false
 
+		if Hub.WallPhaseAssist then
+			Hub.WallPhaseAssist.busy = false
+		end
 
 		if connection then
 			connection:Disconnect()
@@ -14590,7 +15162,7 @@ local function fn37()
 
 	Tabs.Anims:Dropdown({
 		Title = "Ready Animations",
-		Values = { "Fake Dead 1", "Fake Dead 2" },
+		Values = { "Fake Dead 1", "Fake Dead 2", "Wall Glitch (GLITCH)" },
 		Value = name,
 		AllowNone = false,
 		Callback = function(arg)
@@ -14664,6 +15236,67 @@ local function fn37()
 		end
 	end
 
+	tbl2.General:Keybind({
+		Title = "Wall Glitch Keybind",
+		Flag = "Anims_WallPhaseKeybind",
+		Value = "G",
+		Callback = function()
+			Hub.WallPhaseAssist.Run()
+		end,
+	})
+
+	tbl2.General:Toggle({
+		Title = "Wall Glitch Button",
+		Flag = "Anims_WallPhaseButton",
+		Default = false,
+		Callback = function(arg)
+			Hub.TouchButtons.ToggleWallPhaseButton(arg)
+		end,
+	})
+
+	tbl2.General:Dropdown({
+		Title = "Wall Glitch Button Size",
+		Flag = "Anims_WallPhaseButtonSize",
+		Values = { "Small", "Medium", "Large" },
+		Value = Hub.WallPhaseButtonState.size,
+		Callback = function(size)
+			if Hub.TouchButtons.Sizes[size] then
+				Hub.WallPhaseButtonState.size = size
+				Hub.TouchButtons.ApplySize(Hub.WallPhaseButtonState.button, size, Hub.WallPhaseButtonState.shape)
+			end
+		end,
+	})
+
+	tbl2.General:Dropdown({
+		Title = "Wall Glitch Button Shape",
+		Flag = "Anims_WallPhaseButtonShape",
+		Values = { "Square", "Rectangle" },
+		Value = Hub.WallPhaseButtonState.shape,
+		Callback = function(arg)
+			Hub.WallPhaseButtonState.shape = arg == "Rectangle" and "Rectangle" or "Square"
+			Hub.TouchButtons.ApplySize(Hub.WallPhaseButtonState.button, Hub.WallPhaseButtonState.size, Hub.WallPhaseButtonState.shape)
+			Hub.TouchButtons.UpdateHoldHint(Hub.WallPhaseButtonState, Hub.WallPhaseButtonState.button)
+		end,
+	})
+
+	tbl2.General:Colorpicker({
+		Title = "Wall Glitch Icon Color",
+		Flag = "Anims_WallPhaseButtonColor",
+		Default = Hub.WallPhaseButtonState.outlineColor,
+		Callback = function(outlineColor)
+			Hub.WallPhaseButtonState.outlineColor = outlineColor
+			Hub.TouchButtons.ApplyAppearance(Hub.WallPhaseButtonState.button, Hub.WallPhaseButtonState)
+		end,
+	})
+
+	tbl2.General:Toggle({
+		Title = "Wall Glitch Button Draggable",
+		Flag = "Anims_WallPhaseButtonDraggable",
+		Default = Hub.WallPhaseButtonState.draggable,
+		Callback = function(arg)
+			Hub.WallPhaseButtonState.draggable = arg and true or false
+		end,
+	})
 
 	budgetYield()
 
@@ -16421,6 +17054,747 @@ Tabs.Movement:Toggle({
 	end,
 })
 
+Tabs.Farm:Section({ Title = "Progression", TextXAlignment = "Center", TextSize = 17, Opened = true })
+
+Hub.AutoPrestige.control = Tabs.Farm:Toggle({
+	Title = "Auto Prestige",
+	Flag = "Farm_AutoPrestige",
+	Default = false,
+	Callback = function(arg)
+		Hub.AutoPrestige.SetEnabled(arg)
+	end,
+})
+
+Hub.AutoClaimReward.control = Tabs.Farm:Toggle({
+	Title = "Auto Claim Rewards",
+	Desc = "Automatically claims random candy and item reward popups.",
+	Flag = "Farm_AutoClaimRewards",
+	Default = true,
+	Callback = function(arg)
+		Hub.AutoClaimReward.SetEnabled(arg)
+	end,
+})
+
+Tabs.Farm:Section({ Title = "Coin Farm", TextXAlignment = "Center", TextSize = 17, Opened = true })
+
+Hub.CoinFarm.statsControl = Tabs.Farm:Paragraph({
+	Title = "Coin Farm Statistics",
+	Desc = [[Status: Disabled
+Total Collected Coins: 0
+Total Earned XP: 0
+Role: Unknown]],
+	Icon = "coins",
+})
+
+Hub.CoinFarm.RefreshStats()
+
+Hub.CoinFarm.toggleControl = Tabs.Farm:Toggle({
+	Title = "Coin Farm",
+	Desc = "Automatically server hops and re-executes the script if the user is kicked.",
+	Flag = "Farm_CoinFarm",
+	Default = false,
+	Callback = function(arg)
+		Hub.CoinFarm.SetEnabled(arg)
+	end,
+})
+
+Hub.CoinFarm.lobbyFarmControl = {
+	Set = function(self, val)
+		if val then
+			if Hub.CoinFarm.modeControl and type(Hub.CoinFarm.modeControl.Set) == "function" then
+				Hub.CoinFarm.modeControl:Set("Lobby")
+			else
+				Hub.CoinFarm.lobbyFarmEnabled = true
+			end
+		else
+			if Hub.CoinFarm.mode == "Lobby" or Hub.CoinFarm.lobbyFarmEnabled then
+				if Hub.CoinFarm.modeControl and type(Hub.CoinFarm.modeControl.Set) == "function" then
+					Hub.CoinFarm.modeControl:Set("CFrame")
+				else
+					Hub.CoinFarm.lobbyFarmEnabled = false
+				end
+			end
+		end
+	end,
+	SetValue = function(self, val)
+		self:Set(val)
+	end,
+}
+
+Hub.CoinFarm.webhookInput = Tabs.Farm:Input({
+	Title = "Coin Farm Webhook",
+	Desc = "Press Enter to save. Leave empty and press Enter to clear.",
+	Type = "Input",
+	Value = Hub.CoinFarm.webhookUrl,
+	Placeholder = "https://discord.com/api/webhooks/...",
+	ClearTextOnFocus = false,
+	Callback = function(arg)
+		Hub.CoinFarm.webhookDraft = tostring(arg or "")
+	end,
+})
+
+task.defer(function()
+	local webhookInput = Hub.CoinFarm.webhookInput
+	local inputFrame = webhookInput and typeof(webhookInput) == "table" and webhookInput.InputFrame
+	local uiElements = inputFrame and typeof(inputFrame) == "table" and inputFrame.UIElements
+	local main
+
+	if uiElements and typeof(uiElements) == "table" then
+		main = uiElements.Main or uiElements.Container
+	else
+		main = uiElements
+	end
+
+	main = main and typeof(main) == "Instance" and main:FindFirstChildWhichIsA("TextBox", true)
+	if not main then
+		return
+	end
+
+	trackConn(main.FocusLost:Connect(function(enterPressed)
+		if not enterPressed then
+			return
+		end
+		local v9, v10 = Hub.CoinFarm.SaveWebhook(main.Text)
+		WindUI:Notify({ Title = "Coin Farm Webhook", Content = v10, Icon = v9 and "check" or "x", Duration = 3 })
+	end))
+end)
+
+Tabs.Farm:Button({
+	Title = "Test Webhook",
+	Icon = "send",
+	Callback = function()
+		if tostring(Hub.CoinFarm.webhookUrl or "") == "" then
+			WindUI:Notify({ Title = "Coin Farm Webhook", Content = "Save a webhook URL first.", Icon = "x", Duration = 3 })
+			return
+		end
+		local Test = Hub.CoinFarm.SendWebhook("Test")
+
+		WindUI:Notify({
+			Title = "Coin Farm Webhook",
+			Content = Test and "Test webhook request sent." or "Test webhook could not be sent.",
+			Icon = Test and "check" or "x",
+			Duration = 3,
+		})
+	end,
+})
+
+budgetYield()
+
+Hub.CoinFarm.blackScreenControl = Tabs.Farm:Toggle({
+	Title = "Black Screen",
+	Flag = "Farm_BlackScreen",
+	Default = false,
+	Callback = function(arg)
+		Hub.CoinFarm.SetBlackScreen(arg, false)
+	end,
+})
+
+Hub.CoinFarm.renderingControl = Tabs.Farm:Toggle({
+	Title = "Disable 3D Rendering",
+	Flag = "Farm_Disable3DRendering",
+	Default = false,
+	Callback = function(arg)
+		if not Hub.CoinFarm.Set3DRenderingDisabled(arg, false) and arg and Hub.CoinFarm.renderingControl and type(Hub.CoinFarm.renderingControl.Set) == "function" then
+			task.defer(function()
+				pcall(function()
+					Hub.CoinFarm.renderingControl:Set(false)
+				end)
+			end)
+		end
+	end,
+})
+
+Hub.CoinFarm.xpFarmControl = Tabs.Farm:Toggle({
+	Title = "Farm XP While Coin Farming",
+	Desc = "Keeps Innocent/Hero alive and lets Hero shoot at 10 seconds",
+	Flag = "Farm_CoinFarmXP",
+	Default = false,
+	Callback = function(arg)
+		if arg and not Hub.CoinFarm.endRoundEnabled then
+			Hub.CoinFarm.xpFarmEnabled = false
+			Hub.ShowLockedDialog("Feature Locked", "Enable End Round When Coin Bag Is Full or Died before enabling Farm XP.")
+			if Hub.CoinFarm.xpFarmControl and type(Hub.CoinFarm.xpFarmControl.Set) == "function" then
+				task.defer(function()
+					pcall(function()
+						Hub.CoinFarm.xpFarmControl:Set(false, false, true)
+					end)
+				end)
+			end
+			return
+		end
+
+		Hub.CoinFarm.xpFarmEnabled = arg and true or false
+
+		if not Hub.CoinFarm.xpFarmEnabled then
+			if type(Hub.CoinFarm.CancelXPFarmWait) == "function" then
+				Hub.CoinFarm.CancelXPFarmWait()
+			end
+
+			if Hub.CoinFarm.enabled and Hub.CoinFarm.bagFull and Hub.CoinFarm.endRoundEnabled then
+				Hub.CoinFarm.StartEndRoundAction()
+			end
+		elseif Hub.CoinFarm.enabled and Hub.CoinFarm.bagFull then
+			if type(Hub.CoinFarm.StartXPFarmWait) == "function" then
+				Hub.CoinFarm.StartXPFarmWait()
+			end
+		end
+	end,
+})
+
+Hub.CoinFarm.endRoundControl = Tabs.Farm:Toggle({
+	Title = "End Round When Coin Bag Is Full or Died",
+	Flag = "Farm_EndRoundOnFullOrDied",
+	Default = false,
+	Callback = function(arg)
+		Hub.CoinFarm.endRoundEnabled = arg and true or false
+
+		if type(Hub.CoinFarm.UpdateXPFarmLock) == "function" then
+			Hub.CoinFarm.UpdateXPFarmLock()
+		end
+
+		if not Hub.CoinFarm.endRoundEnabled then
+			local coinFarm = Hub.CoinFarm
+			coinFarm.endRoundGeneration = coinFarm.endRoundGeneration + 1
+			Hub.CoinFarm.endRoundRunning = false
+			Hub.CoinFarm.sheriffFlingRunning = false
+			Hub.CoinFarm.sheriffFlingBlocking = false
+			Hub.CoinFarm.sheriffFlingCompleted = false
+		elseif Hub.RoundState.active then
+			if Hub.CoinFarm.bagFull then
+				if not (Hub.CoinFarm.xpFarmEnabled and type(Hub.CoinFarm.StartXPFarmWait) == "function" and Hub.CoinFarm.StartXPFarmWait()) then
+					Hub.CoinFarm.StartEndRoundAction()
+				end
+
+				return
+			end
+
+			local coinFarm = Hub.CoinFarm
+			coinFarm.endRoundGeneration = coinFarm.endRoundGeneration + 1
+			Hub.CoinFarm.endRoundRunning = false
+			Hub.CoinFarm.sheriffFlingRunning = false
+			Hub.CoinFarm.sheriffFlingBlocking = false
+			Hub.CoinFarm.sheriffFlingCompleted = false
+			Hub.CoinFarm.StartRoundSheriffFling()
+		end
+	end,
+})
+
+Hub.CoinFarm.endRoundModeControl = Tabs.Farm:Dropdown({
+	Title = "End Round Mode",
+	Values = { "Normal (shooting)", "Shoot only if Gun Dropped", "Fling Murderer", "Fling All" },
+	Value = "Normal (shooting)",
+	Callback = function(v)
+		Hub.CoinFarm.endRoundMode = v
+	end,
+	Flag = "Farm_EndRoundMode",
+})
+
+Hub.CoinFarm.serverHopControl = Tabs.Farm:Toggle({
+	Title = "Server Hop If Low Players",
+	Flag = "Farm_ServerHopLowPlayers",
+	Default = false,
+	Callback = function(arg)
+		Hub.CoinFarm.serverHopLowPlayers = arg and true or false
+	end,
+})
+
+Hub.CoinFarm.serverHopThresholdControl = Tabs.Farm:Slider({
+	Title = "Server Hop Player Threshold",
+	Flag = "Farm_ServerHopPlayerThreshold",
+	Value = { Min = 1, Max = 6, Default = Hub.CoinFarm.serverHopPlayerThreshold },
+	Step = 1,
+	Callback = function(arg)
+		Hub.CoinFarm.serverHopPlayerThreshold = math.clamp(math.floor(tonumber(arg) or 4), 1, 6)
+	end,
+})
+
+Hub.CoinFarm.serverHopTimerToggle = Tabs.Farm:Toggle({
+	Title = "Server Hop by Timer",
+	Flag = "Farm_ServerHopTimerEnabled",
+	Default = false,
+	Callback = function(arg)
+		Hub.CoinFarm.serverHopTimerEnabled = arg and true or false
+		Hub.CoinFarm.serverHopTimerStartedAt = Hub.CoinFarm.serverHopTimerEnabled and Hub.CoinFarm.enabled and os.clock() or 0
+	end,
+})
+
+Hub.CoinFarm.serverHopTimerControl = Tabs.Farm:Slider({
+	Title = "Server Hop Timer (Minutes)",
+	Flag = "Farm_ServerHopTimerMinutes",
+	Value = { Min = 10, Max = 30, Default = Hub.CoinFarm.serverHopTimerMinutes },
+	Step = 1,
+	Callback = function(arg)
+		Hub.CoinFarm.serverHopTimerMinutes = math.clamp(math.floor(tonumber(arg) or 15), 10, 30)
+		Hub.CoinFarm.serverHopTimerStartedAt = Hub.CoinFarm.serverHopTimerEnabled and Hub.CoinFarm.enabled and os.clock() or 0
+	end,
+})
+
+Hub.CoinFarm.antiBotControl = Tabs.Farm:Toggle({
+	Title = "Anti Bot Server Hop",
+	Desc = "Server hops if suspicious bot server detected",
+	Flag = "Farm_AntiBotServerHop",
+	Default = false,
+	Callback = function(arg)
+		Hub.CoinFarm.antiBotEnabled = arg and true or false
+
+		if Hub.CoinFarm.antiBotEnabled and type(Hub.CoinFarm.StartAntiBotServerHop) == "function" then
+			task.defer(Hub.CoinFarm.StartAntiBotServerHop)
+		end
+	end,
+})
+
+Hub.CoinFarm.UpdateXPFarmLock = function()
+	local xpFarmControl = Hub.CoinFarm.xpFarmControl
+	if not xpFarmControl then
+		return
+	end
+
+	if not Hub.CoinFarm.endRoundEnabled and Hub.CoinFarm.xpFarmEnabled then
+		Hub.CoinFarm.xpFarmEnabled = false
+		Hub.CoinFarm.CancelXPFarmWait()
+		pcall(function()
+			xpFarmControl:Set(false, false, true)
+		end)
+	end
+end
+
+Hub.CoinFarm.UpdateXPFarmLock()
+
+Hub.CoinFarm.speedControl = Tabs.Farm:Slider({
+	Title = "Coin Farm Speed",
+	Desc = "Movement & Tween speed for collecting coins",
+	Flag = "Farm_CoinFarmSpeed",
+	Value = { Min = 10, Max = 60, Default = Hub.CoinFarm.speed or 28 },
+	Step = 1,
+	Suffix = "studs/s",
+	Callback = function(arg)
+		Hub.CoinFarm.speed = tonumber(arg) or 28
+	end,
+})
+
+Hub.CoinFarm.modeControl = Tabs.Farm:Dropdown({
+	Title = "Coin Farm Mode",
+	Flag = "Farm_CoinFarmMode",
+	Values = { "CFrame", "Tween", "Lobby" },
+	Value = Hub.CoinFarm.lobbyFarmEnabled and "Lobby" or Hub.CoinFarm.mode,
+	Callback = function(mode)
+		if mode ~= "CFrame" and mode ~= "Tween" and mode ~= "Lobby" then
+			return
+		end
+		if mode == "Lobby" then
+			Hub.CoinFarm.lobbyFarmEnabled = true
+			Hub.CoinFarm.mode = "Lobby"
+			if not Hub.CoinFarm.enabled then
+				if Hub.CoinFarm.toggleControl and type(Hub.CoinFarm.toggleControl.SetValue) == "function" then
+					Hub.CoinFarm.toggleControl:SetValue(true)
+				else
+					Hub.CoinFarm.SetEnabled(true)
+				end
+			end
+		else
+			Hub.CoinFarm.lobbyFarmEnabled = false
+			Hub.CoinFarm.mode = mode
+		end
+		Hub.CoinFarm.currentCoin = nil
+		Hub.CoinFarm.CancelTween()
+
+		if mode ~= "Tween" and Hub.CoinFarm.position ~= "Under" then
+			Hub.CoinFarm.DisableUnder()
+		end
+	end,
+})
+
+Hub.CoinFarm.positionControl = Tabs.Farm:Dropdown({
+	Title = "Coin Farm Position",
+	Flag = "Farm_CoinFarmPosition",
+	Values = { "Normal", "Under" },
+	Value = Hub.CoinFarm.position,
+	Callback = function(position)
+		if position ~= "Normal" and position ~= "Under" then
+			return
+		end
+		Hub.CoinFarm.position = position
+		Hub.CoinFarm.currentCoin = nil
+		Hub.CoinFarm.CancelTween()
+
+		if position ~= "Under" then
+			Hub.CoinFarm.DisableUnder()
+		end
+	end,
+})
+
+Hub.CoinFarm.movementModeControl = Tabs.Farm:Dropdown({
+	Title = "Movement Mode",
+	Flag = "Farm_MovementMode",
+	Values = { "Stop and Go", "Continuous" },
+	Value = Hub.CoinFarm.movementMode or "Stop and Go",
+	Callback = function(mode)
+		if mode ~= "Stop and Go" and mode ~= "Continuous" then
+			return
+		end
+		Hub.CoinFarm.movementMode = mode
+		if mode == "Continuous" and Hub.CoinFarm.currentCoin then
+			Hub.CoinFarm.nextCoin = Hub.CoinFarm.PrecalculateNextCoin(Hub.CoinFarm.currentCoin, Hub.CoinFarm.currentCoin)
+		end
+	end,
+})
+
+Hub.CoinFarm.targetingMethodControl = Tabs.Farm:Dropdown({
+	Title = "Targeting Method",
+	Flag = "Farm_TargetingMethod",
+	Values = { "Advanced method", "Simple method" },
+	Value = Hub.CoinFarm.targetingMethod or "Advanced method",
+	Callback = function(method)
+		if method == "Advanced method" or method == "Simple method" then
+			Hub.CoinFarm.targetingMethod = method
+			if Hub.CoinFarm.movementMode == "Continuous" and Hub.CoinFarm.currentCoin then
+				Hub.CoinFarm.nextCoin = Hub.CoinFarm.PrecalculateNextCoin(Hub.CoinFarm.currentCoin, Hub.CoinFarm.currentCoin)
+			end
+		end
+	end,
+})
+
+do
+	local eventBox = {
+		selectedBox = nil,
+		selectedCurrency = nil,
+		autoBuy = false,
+		busy = false,
+		generation = 0,
+		boxes = {},
+		shopData = nil,
+		profileData = nil,
+		boxDropdown = nil,
+		currencyDropdown = nil,
+	}
+
+	Hub.EventBox = eventBox
+
+	local function fn38()
+		if not eventBox.shopData then
+			local database = ReplicatedStorage:FindFirstChild("Database")
+			database = database and database:FindFirstChild("Sync")
+
+			if database then
+				local result = safeRequire(database)
+
+				if type(result) == "table" then
+					eventBox.shopData = result.NewShop
+				end
+			end
+		end
+
+		return eventBox.shopData
+	end
+
+	local function fn39()
+		if not eventBox.profileData then
+			local modules = ReplicatedStorage:FindFirstChild("Modules")
+			modules = modules and modules:FindFirstChild("ProfileData")
+
+			if modules then
+				local profileData = safeRequire(modules)
+
+				if type(profileData) == "table" then
+					eventBox.profileData = profileData
+				end
+			end
+		end
+
+		return eventBox.profileData
+	end
+
+	local function fn40(arg)
+		local v9 = pairs
+		local tbl7 = arg or {}
+
+		for k in v9(tbl7) do
+			if k ~= "Coins" and k ~= "Gems" and k ~= "Key" and k ~= "Robux" then
+				return true
+			end
+		end
+
+		return false
+	end
+
+	local function fn41()
+		local tbl7 = fn38()
+		local tbl8 = {}
+		eventBox.boxes = {}
+		local v9 = pairs
+		tbl7 = type(tbl7) == "table" and tbl7 or {}
+
+		for k, v10 in v9(tbl7) do
+			if type(v10) == "table" and v10.Type == "MysteryBox" and v10.Hidden ~= true and type(v10.Price) == "table" then
+				eventBox.boxes[k] = v10
+				table.insert(tbl8, k)
+			end
+		end
+
+		table.sort(tbl8, function(arg, arg2)
+			local v10 = fn40(eventBox.boxes[arg].Price)
+			if v10 ~= fn40(eventBox.boxes[arg2].Price) then
+				return v10
+			end
+			return string.lower(arg) < string.lower(arg2)
+		end)
+
+		return tbl8
+	end
+
+	local function fn42(arg)
+		local price = eventBox.boxes[arg]
+		local tbl7 = {}
+		local v9 = pairs
+		price = price and price.Price or {}
+
+		for k in v9(price) do
+			if k ~= "Robux" then
+				table.insert(tbl7, k)
+			end
+		end
+
+		table.sort(tbl7, function(arg2, arg3)
+			local flag7 = arg2 ~= "Coins" and arg2 ~= "Gems" and arg2 ~= "Key"
+			if flag7 ~= (arg3 ~= "Coins" and arg3 ~= "Gems" and arg3 ~= "Key") then
+				return flag7
+			end
+			local tbl8 = { Coins = 1, Gems = 2, Key = 3 }
+			return (tbl8[arg2] or 10) < (tbl8[arg3] or 10)
+		end)
+
+		return tbl7
+	end
+
+	local function fn43(arg)
+		local v9 = fn39()
+		local owned = v9 and v9.Materials and v9.Materials.Owned
+		local owned2 = v9 and v9.Weapons and v9.Weapons.Owned
+		local num = tonumber(owned and owned[arg])
+		local num2
+
+		if num then
+			num2 = num
+		else
+			num2 = tonumber(owned2 and owned2[arg])
+		end
+
+		return num2 or 0
+	end
+
+	local function setDropdownOptions(dropdown, values, chosen)
+		if not dropdown then
+			return
+		end
+		local updated = false
+		if dropdown.SetValues then
+			updated = pcall(function()
+				dropdown:SetValues(values)
+			end)
+		end
+		if not updated and dropdown.Refresh then
+			pcall(function()
+				dropdown:Refresh(values)
+			end)
+		end
+		if chosen ~= nil then
+			pcall(function()
+				dropdown:Select(chosen)
+			end)
+		end
+	end
+
+	local function fn44(arg, arg2)
+		local tbl7 = fn42(arg)
+
+		if #tbl7 == 0 then
+			tbl7 = { "Unavailable" }
+		end
+
+		local v9 = table.find(tbl7, arg2) and arg2 or tbl7[1]
+		eventBox.selectedCurrency = v9 ~= "Unavailable" and v9 or nil
+		setDropdownOptions(eventBox.currencyDropdown, tbl7, v9)
+	end
+
+	local function fn45(arg)
+		if eventBox.busy then
+			return false
+		end
+		local selectedBox = eventBox.selectedBox
+		local selectedCurrency = eventBox.selectedCurrency
+		local v9 = selectedBox and eventBox.boxes[selectedBox]
+		local price = v9 and v9.Price and v9.Price[selectedCurrency]
+
+		if not selectedBox or not selectedCurrency or type(price) ~= "number" then
+			if not arg then
+				WindUI:Notify({
+					Title = "Box Purchase",
+					Content = "Select a valid box and currency",
+					Icon = "x",
+					Duration = 2.5,
+				})
+			end
+
+			return false
+		end
+
+		local v10 = fn43(selectedCurrency)
+
+		if v10 < price then
+			if not arg then
+				WindUI:Notify({
+					Title = "Box Purchase",
+					Content = string.format("Not enough %s (%d/%d)", selectedCurrency, v10, price),
+					Icon = "x",
+					Duration = 2.5,
+				})
+			end
+
+			return false
+		end
+
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		remotes = remotes and remotes:FindFirstChild("Shop")
+		local openCrate = remotes and remotes:FindFirstChild("OpenCrate")
+
+		if not openCrate or not openCrate:IsA("RemoteFunction") then
+			if not arg then
+				WindUI:Notify({
+					Title = "Box Purchase",
+					Content = "OpenCrate remote is unavailable",
+					Icon = "x",
+					Duration = 2.5,
+				})
+			end
+
+			return false
+		end
+
+		eventBox.busy = true
+
+		local ok, result = pcall(function()
+			return openCrate:InvokeServer(selectedBox, "MysteryBox", selectedCurrency)
+		end)
+
+		ok = ok and result ~= nil and result ~= false
+		local flag7 = false
+
+		if ok then
+			local boxController = remotes:FindFirstChild("BoxController")
+
+			if boxController and boxController:IsA("BindableEvent") then
+				flag7 = pcall(function()
+					boxController:Fire({ { MysteryBoxId = selectedBox, RewardedItemId = result } })
+				end)
+			end
+		end
+
+		if flag7 then
+			task.delay(4.6, function()
+				eventBox.busy = false
+			end)
+		else
+			eventBox.busy = false
+		end
+
+		if not arg and (not ok or not flag7) then
+			WindUI:Notify({
+				Title = ok and "Box Opened" or "Box Purchase Failed",
+				Content = ok and "Received: " .. tostring(result) or "The server rejected the purchase",
+				Icon = ok and "gift" or "x",
+				Duration = 3,
+			})
+		end
+
+		return ok
+	end
+
+	local tbl7 = { "Unavailable" }
+	eventBox.selectedBox = nil
+	local selectedBox = { "Unavailable" }
+	eventBox.selectedCurrency = nil
+	budgetYield()
+
+	Tabs.Farm:Section({ Title = "Event Boxes", TextXAlignment = "Center", TextSize = 17, Opened = true })
+
+	eventBox.boxDropdown = Tabs.Farm:Dropdown({
+		Title = "Box",
+		Flag = "Farm_EventBox",
+		Values = tbl7,
+		Value = tbl7[1],
+		Callback = function(selectedBox2)
+			if selectedBox2 == "Unavailable" or not eventBox.boxes[selectedBox2] then
+				return
+			end
+			eventBox.selectedBox = selectedBox2
+			fn44(selectedBox2, eventBox.selectedCurrency)
+		end,
+	})
+
+	eventBox.currencyDropdown = Tabs.Farm:Dropdown({
+		Title = "Box Currency",
+		Flag = "Farm_EventBoxCurrency",
+		Values = selectedBox,
+		Value = selectedBox[1],
+		Callback = function(selectedCurrency)
+			if selectedCurrency ~= "Unavailable" then
+				eventBox.selectedCurrency = selectedCurrency
+			end
+		end,
+	})
+
+	task.spawn(function()
+		if not canRequireAtGameIdentity() then
+			return
+		end
+		waitForGameUIReady(6)
+		if not foxnameMM2Runtime.alive or isTerminated then
+			return
+		end
+		local boxes = fn41()
+		if #boxes == 0 then
+			return
+		end
+		local chosenBox = (eventBox.selectedBox and eventBox.boxes[eventBox.selectedBox]) and eventBox.selectedBox or boxes[1]
+		eventBox.selectedBox = chosenBox
+		setDropdownOptions(eventBox.boxDropdown, boxes, chosenBox)
+		fn44(chosenBox, eventBox.selectedCurrency)
+	end)
+
+	Tabs.Farm:Button({
+		Title = "Buy Box",
+		Callback = function()
+			task.spawn(fn45, false)
+		end,
+	})
+
+	eventBox.autoBuyControl = Tabs.Farm:Toggle({
+		Title = "Auto Buy Boxes",
+		Flag = "Farm_AutoBuyBoxes",
+		Default = false,
+		Callback = function(arg)
+			eventBox.autoBuy = arg and true or false
+			eventBox.generation = eventBox.generation + 1
+			if not eventBox.autoBuy then
+				return
+			end
+			local generation = eventBox.generation
+
+			task.spawn(function()
+				while foxnameMM2Runtime.alive and not isTerminated and eventBox.autoBuy and eventBox.generation == generation do
+					task.wait(fn45(true) and 4.75 or 1.75)
+				end
+			end)
+		end,
+	})
+
+	Hub.CleanupEventBox = function()
+		eventBox.autoBuy = false
+		eventBox.generation = eventBox.generation + 1
+		eventBox.busy = false
+	end
+end
+
 local function fn38(arg)
 	Hub.PlayerFOV = math.clamp(tonumber(arg) or Hub.PlayerFOV or 70, 40, 120)
 	local currentCamera2 = workspace.CurrentCamera
@@ -17477,10 +18851,8 @@ do
 		pcall(function()
 			humanoidRootPart.AssemblyLinearVelocity = Vector3.zero
 			humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
-			local rotationOnly = humanoidRootPart.CFrame.Rotation
-			local positionOnly = CFrame.new(cFrame.Position) * rotationOnly
-			character_:PivotTo(positionOnly)
-			humanoidRootPart.CFrame = positionOnly
+			character_:PivotTo(cFrame)
+			humanoidRootPart.CFrame = cFrame
 		end)
 
 		WindUI:Notify({
@@ -18630,126 +20002,6 @@ do
 		end,
 	})
 
-
-	-- Local cosmetic animation controls (R15).
-	Hub.CosmeticAnimationState = Hub.CosmeticAnimationState or {
-		selectedWalkStyle = "Default",
-		selectedRunStyle = "Default",
-		selectedJumpStyle = "Default",
-		selectedFallStyle = "Default",
-		selectedIdleStyle = "Default",
-		selectedClimbStyle = "Default",
-		originalAnimationIds = setmetatable({}, { __mode = "k" }),
-	}
-	local cosmeticState = Hub.CosmeticAnimationState
-	cosmeticState.originalAnimationIds = cosmeticState.originalAnimationIds or setmetatable({}, { __mode = "k" })
-
-	local animationStyles = {
-		Default = {},
-		Bubbly = {
-			walk = "910034870", run = "910025107", jump = "910016857",
-			fall = "910001910", idle = "910004836", climb = "910001910",
-		},
-		Cartoony = {
-			walk = "742640026", run = "742638842", jump = "742637544",
-			fall = "742637151", idle = "742637544", climb = "742636889",
-		},
-		Ninja = {
-			walk = "656121766", run = "656118852", jump = "656117878",
-			fall = "656115606", idle = "656117400", climb = "656114359",
-		},
-		Stylish = {
-			walk = "616146177", run = "616140816", jump = "616139451",
-			fall = "616134815", idle = "616136790", climb = "616133594",
-		},
-		Superhero = {
-			walk = "616122287", run = "616117076", jump = "616115533",
-			fall = "616112295", idle = "616111295", climb = "616113536",
-		},
-		Toy = {
-			walk = "782843345", run = "782842708", jump = "782847020",
-			fall = "782846423", idle = "782841498", climb = "782843869",
-		},
-		Zombie = {
-			walk = "616168032", run = "616163682", jump = "616161997",
-			fall = "616157476", idle = "616158929", climb = "616156119",
-		},
-	}
-
-	local animationFolders = {
-		walk = "walk",
-		run = "run",
-		jump = "jump",
-		fall = "fall",
-		idle = "idle",
-		climb = "climb",
-	}
-	local function getAnimationObjects(character_, category)
-		local animate = character_ and character_:FindFirstChild("Animate")
-		local folderName = animationFolders[category]
-		local folder = animate and folderName and animate:FindFirstChild(folderName)
-		if not folder then return {} end
-		local objects = {}
-		for _, child in ipairs(folder:GetChildren()) do
-			if child:IsA("Animation") then
-				table.insert(objects, child)
-			end
-		end
-		return objects
-	end
-
-	local function applyLocalAnimation(category, style)
-		local character_ = localPlayer.Character
-		local humanoid = character_ and character_:FindFirstChildOfClass("Humanoid")
-		if not (humanoid and humanoid.RigType == Enum.HumanoidRigType.R15) then
-			return false
-		end
-		local objects = getAnimationObjects(character_, category)
-		if #objects == 0 then return false end
-		local presetId = (animationStyles[style] or {})[category]
-		for _, animation in ipairs(objects) do
-			if cosmeticState.originalAnimationIds[animation] == nil then
-				cosmeticState.originalAnimationIds[animation] = animation.AnimationId
-			end
-			animation.AnimationId = presetId and ("rbxassetid://" .. presetId) or cosmeticState.originalAnimationIds[animation]
-		end
-		cosmeticState["selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"] = style
-		return true
-	end
-
-	local animationOptions = { "Default", "Bubbly", "Cartoony", "Ninja", "Stylish", "Superhero", "Toy", "Zombie" }
-	local animationCategories = {
-		{ key = "walk", title = "Walk Animation" },
-		{ key = "run", title = "Run Animation" },
-		{ key = "jump", title = "Jump Animation" },
-		{ key = "fall", title = "Fall Animation" },
-		{ key = "idle", title = "Idle Animation" },
-		{ key = "climb", title = "Climb Animation" },
-	}
-	Tabs.Anims:Section({ Title = "Avatar Animations", TextXAlignment = "Center", TextSize = 17, Opened = true })
-	for _, categoryInfo in ipairs(animationCategories) do
-		local category = categoryInfo.key
-		local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
-		Tabs.Anims:Dropdown({
-			Title = categoryInfo.title,
-			Values = animationOptions,
-			Value = cosmeticState[stateKey] or "Default",
-			Callback = function(style)
-				if animationStyles[style] and not applyLocalAnimation(category, style) and WindUI then
-					WindUI:Notify({ Title = "Animation unavailable", Content = "This preset requires an R15 character with an Animate script.", Duration = 2 })
-				end
-			end,
-		})
-	end
-	localPlayer.CharacterAdded:Connect(function()
-		task.wait(1)
-		for _, categoryInfo in ipairs(animationCategories) do
-			local category = categoryInfo.key
-			local stateKey = "selected" .. category:sub(1, 1):upper() .. category:sub(2) .. "Style"
-			applyLocalAnimation(category, cosmeticState[stateKey] or "Default")
-		end
-	end)
-
 	Tabs.Player:Toggle({
 		Title = "Spinbot",
 		Flag = "Misc_Spinbot",
@@ -18762,10 +20014,10 @@ do
 	Tabs.Player:Slider({
 		Title = "Spin Speed",
 		Flag = "Misc_SpinbotSpeed",
-		Value = { Min = 1, Max = 100, Default = math.clamp(tonumber(Hub.Spinbot.speed) or 1, 1, 100) },
-		Step = 0.1,
+		Value = { Min = 1, Max = 3, Default = Hub.Spinbot.speed },
+		Step = 1,
 		Callback = function(arg)
-			Hub.Spinbot.speed = math.clamp(tonumber(arg) or 1, 1, 100)
+			Hub.Spinbot.speed = math.clamp(tonumber(arg) or 1, 1, 3)
 		end,
 	})
 
@@ -19039,7 +20291,7 @@ do
 
 	tbl2.General:Toggle({
 		Title = "Mobile Quick Menu",
-		Desc = "One compact button for Shoot, Throw, Get Gun, Bomb Jump, XRay and Aimlock.",
+		Desc = "One compact button for Shoot, Throw, Get Gun, Bomb Jump, XRay, Aimlock and Wall Glitch.",
 		Flag = "General_MobileQuickMenu",
 		Default = false,
 		Callback = function(arg)
@@ -19520,7 +20772,7 @@ local function fn39()
 
 	local tbl8 = {
 		["No Background"] = "rbxassetid://0",
-		Main = "rbxassetid://99449144777933",
+		Main = "rbxassetid://104576758791550",
 		Extra = "rbxassetid://89046428655994",
 		["Extra 1"] = "rbxassetid://131127340766745",
 		Furina = "rbxassetid://133222171266319",
@@ -19639,6 +20891,7 @@ local function fn39()
 			Hub.GetGunButtonState,
 			Hub.BombJumpButtonState,
 			Hub.ThrowKnifeButtonState,
+			Hub.WallPhaseButtonState,
 			Hub.FlyButtonState,
 			Hub.NoclipButtonState,
 			Hub.QuickMenuState,
@@ -19662,6 +20915,7 @@ local function fn39()
 			getGun = fn42(Hub.GetGunButtonState.position),
 			bombJump = fn42(Hub.BombJumpButtonState.position),
 			throwKnife = fn42(Hub.ThrowKnifeButtonState.position),
+			wallPhase = fn42(Hub.WallPhaseButtonState.position),
 			fly = fn42(Hub.FlyButtonState.position),
 			noclip = fn42(Hub.NoclipButtonState.position),
 			quickMenu = fn42(Hub.QuickMenuState.position),
@@ -19848,6 +21102,7 @@ local function fn39()
 		fn48(Hub.GetGunButtonState, flag8.getGun)
 		fn48(Hub.BombJumpButtonState, flag8.bombJump)
 		fn48(Hub.ThrowKnifeButtonState, flag8.throwKnife)
+		fn48(Hub.WallPhaseButtonState, flag8.wallPhase)
 		fn48(Hub.FlyButtonState, flag8.fly)
 		fn48(Hub.NoclipButtonState, flag8.noclip)
 		fn48(Hub.QuickMenuState, flag8.quickMenu)
@@ -20775,19 +22030,7 @@ local function fn40()
 	end
 
 	local function fn47()
-		local settings = Hub
-
-		if not settings then
-			if fovDrawingCircle then
-				fovDrawingCircle.Visible = false
-			end
-			if v9 then
-				v9.Visible = false
-			end
-			return
-		end
-
-		local visible = settings.AimEnabled and not settings.HideFOV
+		local visible = Hub.AimEnabled and not Hub.HideFOV
 
 		if fovDrawingImmediate then
 		elseif fovDrawingCircle then
@@ -20822,7 +22065,15 @@ local function fn40()
 			end
 		end
 
-		if not Hub.AimEnabled then
+		if Hub.AimEnabled then
+			local v11 = fn46()
+
+			if v11 and v11:IsA("BasePart") then
+				if Hub.AimStyle == "Aimlock" then
+					currentCamera.CFrame = CFrame.lookAt(currentCamera.CFrame.Position, v11.Position, Vector3.new(0, 1, 0))
+				end
+			end
+		else
 			fn45()
 		end
 	end
@@ -20937,38 +22188,37 @@ local function fn40()
 	end
 
 	local n2 = 0
-	local gunActivationConnections = setmetatable({}, { __mode = "k" })
 
 	local function fn48(child)
-		if not child or not child:IsA("Tool") or child.Name ~= "Gun" or gunActivationConnections[child] then
-			return
-		end
+		if child:IsA("Tool") and child.Name == "Gun" then
+			child.Activated:Connect(function()
+				if Hub.AimEnabled then
+					local now = os.clock()
 
-		gunActivationConnections[child] = true
-		child.Activated:Connect(function()
-			if Hub.AimEnabled then
-				local now = os.clock()
+					if now - n2 > 0.25 then
+						n2 = now
 
-				if now - n2 > 0.25 then
-					n2 = now
-
-					if Hub.TriggerAutoShootInput then
-						Hub.TriggerAutoShootInput()
-					elseif Hub.UpdateAutoShoot then
-						Hub.UpdateAutoShoot()
+						if Hub.TriggerAutoShootInput then
+							Hub.TriggerAutoShootInput()
+						elseif Hub.UpdateAutoShoot then
+							Hub.UpdateAutoShoot()
+						end
 					end
 				end
-			end
-		end)
+			end)
+		end
 	end
 
 	localPlayer.CharacterAdded:Connect(function(character_)
 		character_.ChildAdded:Connect(fn48)
 		local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+
 		if backpack then
 			for _, v12 in backpack:GetChildren() do
 				fn48(v12)
 			end
+
+			backpack.ChildAdded:Connect(fn48)
 		end
 	end)
 
@@ -20977,10 +22227,12 @@ local function fn40()
 	end
 
 	local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+
 	if backpack then
 		for _, v12 in backpack:GetChildren() do
 			fn48(v12)
 		end
+
 		backpack.ChildAdded:Connect(fn48)
 	end
 
