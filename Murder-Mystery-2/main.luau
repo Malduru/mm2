@@ -1145,6 +1145,8 @@ do
 		budgetYield()
 		local teleportsTab = Window:Tab({ Title = "Teleports", Icon = "navigation" })
 		budgetYield()
+		local farmTab = Window:Tab({ Title = "Farm", Icon = "coins" })
+		budgetYield()
 		local settingsTab = Window:Tab({ Title = "Settings", Icon = "settings" })
 		budgetYield()
 
@@ -1162,6 +1164,7 @@ do
 			Anims = animsTab,
 			Radio = radioTab,
 			Teleports = teleportsTab,
+			Farm = farmTab,
 			Settings = settingsTab,
 			Krom = kromTab,
 		}
@@ -2500,6 +2503,22 @@ Hub.CoinFarm.RefreshStats = function()
 		Hub.CoinFarm.RefreshBlackScreen(role)
 	end
 end
+
+Tabs.Farm:Section({ Title = "Coin Farm", TextXAlignment = "Center", TextSize = 17, Opened = true })
+
+Hub.CoinFarm.statsControl = Tabs.Farm:Paragraph({
+	Title = "Coin Farm Statistics",
+	Desc = "Status: Disabled\\nTotal Collected Coins: " .. tostring(Hub.CoinFarm.totalCollected or 0) .. "\\nTotal Earned XP: " .. tostring(Hub.CoinFarm.totalEarnedXP or 0) .. "\\nRole: Unknown",
+	Icon = "coins",
+})
+
+Hub.CoinFarm.RefreshStats()
+
+Tabs.Farm:Paragraph({
+	Title = "Info",
+	Desc = "This tab currently displays Coin Farm session statistics only. Automatic coin collection and gameplay automation are not enabled.",
+	Icon = "info",
+})
 
 Hub.CoinFarm.GetCurrentXP = function()
 	local profile = Hub.AutoPrestige.profile
